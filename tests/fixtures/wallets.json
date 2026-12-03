@@ -1,0 +1,58 @@
+{
+  "fetched_at_iso": "2026-12-03T18:20:33.000Z",
+  "note": "Wallets were found from tx_from_address of recent trades in trending/new Solana pools, then screened by trade count, tx timing and the isOffensive check from real-value/src/lib/tokens.js applied to every token in /pnl token_stats. Of 17 candidates whose 90-day trades were fully fetched, 11 had at least one flagged token name in the window and were dropped (long-tail wallets almost always touch one).",
+  "wallets": [
+    {
+      "short": "mixed",
+      "address": "28TRskzJU5runKdihVnEJHqNE22pwMYhvgBfe4PoWgmm",
+      "why": "Active long-tail trader with mixed results: 59 non-cash tokens, 20 token positions up and 14 down (CoinGecko per-token realized), near break-even in non-cash tokens (+$85 per /pnl). 289 trades in 10 active days, 10 to 76 trades per day, no sub-second patterns. All traded token names pass isOffensive.",
+      "trades_90d": 289,
+      "trade_windows_rows": [
+        289,
+        0,
+        0
+      ],
+      "pnl_total_realized_usd": 987,
+      "pnl_total_tokens": 62
+    },
+    {
+      "short": "loser",
+      "address": "6AA1md7uzM9fHGfvrEoPbKuuXCh2g4y4MFChGSPS13no",
+      "why": "Net loser on the journal axis: 25 token positions down vs 4 up, non-cash realized -$207 per /pnl (-$311 by naive FIFO). 224 trades over 15 active days, heavy pump.fun / pumpswap long-tail. All traded token names pass isOffensive. Note: /pnl total including the SOL leg is +$875, so \"loser\" is about the traded tokens, not the SOL leg.",
+      "trades_90d": 224,
+      "trade_windows_rows": [
+        224,
+        0,
+        0
+      ],
+      "pnl_total_realized_usd": 875,
+      "pnl_total_tokens": 39
+    },
+    {
+      "short": "winner",
+      "address": "FPikZEEhrzhBw59FuE692y6N6TVcUxqsk3VKM5Nmc3V1",
+      "why": "Net winner among long-tail tokens: non-cash realized +$1,380 per /pnl (18 positions up, 22 down; one +$1,091 token carries it, a token received outside trades). 166 trades over 17 active days, mostly pump.fun launches. All traded token names pass isOffensive. 23 consecutive-tx gaps under 2 s, so semi-automated but not a bot (max 36 trades/day).",
+      "trades_90d": 166,
+      "trade_windows_rows": [
+        166,
+        0,
+        0
+      ],
+      "pnl_total_realized_usd": 1400,
+      "pnl_total_tokens": 51
+    },
+    {
+      "short": "stress",
+      "address": "3TrZEWktggrDeBJ3ZoVnNXcWxQnuPHc8cx35uuBVmGeg",
+      "why": "Stress case for reconciliation, not a long-tail trader: ZEC/stablecoin trader with 329 trades across all three 30-day windows (139/105/85) and a position opened before the window (ZEC: /pnl shows 128 buys, window has 63). Realized per /pnl +$22.3k vs window FIFO -$14.1k. Used to prove 3-window pagination and the pre-window effect. All traded token names pass isOffensive.",
+      "trades_90d": 329,
+      "trade_windows_rows": [
+        139,
+        105,
+        85
+      ],
+      "pnl_total_realized_usd": 32660,
+      "pnl_total_tokens": 29
+    }
+  ]
+}

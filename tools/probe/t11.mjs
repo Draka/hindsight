@@ -1,0 +1,17 @@
+import fs from 'node:fs';
+import {cg,save,stats} from './lib.mjs';
+const env=fs.readFileSync('/Volumes/Extra1G/www/solana/.env','utf8');const KEY=env.match(/^COINGECKO_API_KEY=(.*)$/m)[1].trim().replace(/^["']|["']$/g,'');
+const key=async()=>{const r=await fetch('https://pro-api.coingecko.com/api/v3/key',{headers:{'x-cg-pro-api-key':KEY}});const j=await r.json();return {plan:j.plan,rpm:j.rate_limit_request_per_minute,monthly:j.monthly_call_credit,used:j.current_total_monthly_calls,remaining:j.current_remaining_monthly_calls,status:r.status}};
+const k0=await key();console.log(k0);
+const FX='/Volumes/Extra1G/www/solana/hindsight/tests/fixtures';
+const T=JSON.parse(fs.readFileSync(FX+'/loser/trades.json')).map(t=>t.attributes);
+const CASH=new Set(['So11111111111111111111111111111111111111112','EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v','Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB']);
+const mints=[...new Set(T.flatMap(a=>[a.from_token_address,a.to_token_address]).filter(m=>!CASH.has(m)))];console.log('distinct mints',mints.length);
+const r=await cg(`/networks/solana/tokens/multi/${mints.slice(0,50).join(',')}`,{include:'top_pools'});
+console.log('multi tokens',r.status,'data',r.json.data?.length,'included pools',r.json.included?.length);
+const d=r.json.data?.[0];console.log(Object.keys(d?.attributes||{}).join(','));console.log(JSON.stringify(r.json.included?.[0]?.attributes).slice(0,200));
+save(FX+'/loser/probe_tokens_multi_50.json',{status:r.status,count:r.json.data?.length,...r.json});
+const pools=[...new Set(T.map(a=>a.pool_address))].slice(0,50);
+const r2=await cg(`/networks/solana/pools/multi/${pools.join(',')}`);console.log('pools multi',r2.status,r2.json.data?.length,JSON.stringify(r2.json.data?.[0]?.attributes?.pool_created_at));
+save(FX+'/loser/probe_pools_multi_50.json',{status:r2.status,count:r2.json.data?.length,...r2.json});
+const k1=await key();console.log(k1,'delta used',k1.used-k0.used,'(my requests in between:',stats.calls,'; /key itself may count)');

@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hindsight · Your history already knows why you lose (comp, sample data)</title>
+<script>if (/dark/.test(location.search + location.hash)) document.documentElement.classList.add('dark');</script>
+<link rel="stylesheet" href="hindsight.css">
+<style>
+	.cover { background: var(--color-house); color: var(--color-on-house); padding: 0 0 168px; }
+	.cover .masthead { position: static; }
+	.wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+	.cover-body { padding-top: 64px; display: grid; grid-template-columns: minmax(0, 760px); }
+	.cover h1 { font-size: 68px; line-height: 0.98; letter-spacing: -0.03em; font-weight: 820; font-stretch: 82%; }
+	.cover .lede { margin-top: 20px; font-size: 19px; line-height: 1.5; color: var(--color-on-house-muted); max-width: 54ch; }
+	.entry { margin-top: 32px; display: flex; gap: 0; background: var(--color-surface); border-radius: 7px; padding: 6px; max-width: 680px; box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.5); }
+	.entry label { flex: 1; display: flex; align-items: center; gap: 10px; padding: 0 12px; color: var(--color-muted); min-width: 0; }
+	.entry input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 16px; color: var(--color-text); height: 44px; }
+	.entry input::placeholder { color: var(--color-muted); }
+	.entry .btn { height: 44px; padding: 0 20px; font-size: 15px; }
+	.alt { margin-top: 16px; display: flex; gap: 20px; align-items: center; flex-wrap: wrap; font-size: 14px; color: var(--color-on-house-muted); }
+	.alt .btn-ghost { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 5px; border: 1px solid color-mix(in oklab, var(--color-on-house) 30%, transparent); color: var(--color-on-house); font-weight: 650; text-decoration: none; }
+	.alt a.plain { color: var(--color-on-house); font-weight: 600; }
+	.promise { margin-top: 18px; font-size: 13px; color: var(--color-on-house-muted); display: flex; gap: 6px; align-items: center; }
+
+	.sheet { max-width: 1200px; margin: -120px auto 0; background: var(--color-surface); border-radius: 8px; box-shadow: 0 24px 60px -24px rgb(27 23 34 / 0.35), 0 2px 8px rgb(27 23 34 / 0.06); padding: 28px 40px 36px; position: relative; }
+	.dark .sheet { box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.7); border: 1px solid var(--color-border); }
+	.sheet-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--color-border); font-size: 13px; color: var(--color-muted); }
+	.sheet-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px 56px; margin-top: 28px; }
+	.sheet h2 { font-size: 34px; line-height: 1.08; letter-spacing: -0.022em; font-weight: 780; }
+	.sheet .finding p { margin-top: 12px; font-size: 16px; color: var(--color-muted); }
+	.sheet .finding p b { color: var(--color-text); }
+	.ev { margin-top: 20px; }
+	.ev td { font-size: 13.5px; padding: 8px 6px; }
+	.ev th { padding: 6px; }
+
+	.contents { margin-top: 88px; }
+	.contents > h2, .checked h2 { font-size: 30px; letter-spacing: -0.02em; }
+	.toc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 40px; margin-top: 24px; }
+	.toc div { border-top: 2px solid var(--color-rule); padding-top: 12px; }
+	.toc h3 { font-size: 17px; }
+	.toc p { margin-top: 6px; font-size: 14.5px; color: var(--color-muted); }
+	.toc .ex { margin-top: 10px; font-size: 13px; color: var(--color-text); font-weight: 600; font-variant-numeric: tabular-nums; }
+	.checked { margin-top: 88px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: start; }
+	.checked p { margin-top: 12px; font-size: 16px; color: var(--color-muted); max-width: 52ch; }
+	.checked table tr.total td { border-top: 1px solid var(--color-rule); font-weight: 700; border-bottom: 0; }
+	.home-foot { margin-top: 88px; border-top: 1px solid var(--color-border); padding: 16px 0 28px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+	@media (max-width: 960px) {
+		.wrap { padding: 0 16px; }
+		.cover { padding-bottom: 72px; }
+		.cover .masthead { padding: 0 8px 0 16px; height: 52px; }
+		.cover .masthead .hide-sm, .wordmark span { display: none; }
+		.cover-body { padding-top: 32px; }
+		.cover h1 { font-size: 44px; }
+		.cover .lede { font-size: 16.5px; margin-top: 14px; }
+		.entry { flex-direction: column; gap: 6px; margin-top: 24px; }
+		.entry label { padding: 0 8px; }
+		.entry .btn { width: 100%; }
+		.alt { gap: 12px 16px; }
+		.sheet { margin: -40px 12px 0; padding: 18px 16px 24px; }
+		.sheet-top { flex-wrap: wrap; }
+		.sheet-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; margin-top: 20px; }
+		.sheet h2 { font-size: 27px; }
+		.ev .hide-sm { display: none; }
+		.toc { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+		.contents, .checked { margin-top: 56px; }
+		.checked { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+		.contents > h2, .checked h2 { font-size: 25px; }
+	}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+	<symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+	<symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+	<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></symbol>
+	<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+	<symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></symbol>
+	<symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+	<symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></symbol>
+	<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+	<symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol>
+	<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+	<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+</svg>
+
+
+<div class="cover">
+	<header class="masthead">
+		<a class="wordmark" href="home.html"><b>Hindsight</b><span>Trade journal for Solana wallets</span></a>
+		<span class="spacer"></span>
+		<nav class="seg hide-sm" aria-label="Language"><a href="#" aria-current="true">EN</a><a href="#">ES</a></nav>
+		<button class="icon-btn" aria-label="Dark theme"><svg class="i"><use href="#i-moon"/></svg></button>
+	</header>
+	<div class="wrap cover-body">
+		<h1>Your history already knows why you lose.</h1>
+		<p class="lede">Paste a Solana wallet. Hindsight rebuilds your last 90 days of trades, finds the habits that cost you money, and shows the exact trades that prove each one.</p>
+		<form class="entry" action="journal.html">
+			<label><svg class="i"><use href="#i-search"/></svg><input name="address" placeholder="Paste a wallet address" aria-label="Solana wallet address" autocomplete="off" spellcheck="false"></label>
+			<button class="btn btn-primary" type="submit">Build the journal<svg class="i"><use href="#i-arrow"/></svg></button>
+		</form>
+		<div class="alt">
+			<a class="btn-ghost" href="#"><svg class="i"><use href="#i-wallet"/></svg>Connect wallet</a>
+			<span>or <a class="plain" href="journal.html">open a sample journal</a></span>
+		</div>
+		<p class="promise"><svg class="i" style="width:14px;height:14px"><use href="#i-check"/></svg>Read-only. Nothing to sign. Built from CoinGecko onchain data.</p>
+	</div>
+</div>
+
+<div class="wrap" style="padding:0">
+<article class="sheet" aria-label="Sample journal">
+	<div class="sheet-top"><span>Sample journal · <span class="mono" style="color:var(--color-text)">7xKp…3mQe</span> · Sep 4 – Dec 2, 2026</span><span class="sample">Sample data, not a real wallet</span></div>
+	<div class="sheet-grid">
+		<div class="finding">
+			<h2>Tokens under 24 hours old cost this wallet <span class="loss">$840</span>.</h2>
+			<p><b>12 of 38 positions</b> were opened less than a day after the pool launched. <b>10 of them</b> closed at a loss.</p>
+			<table class="ev">
+				<thead><tr><th>Token</th><th>Pool age at buy</th><th class="r hide-sm">Liquidity</th><th class="r">Result</th></tr></thead>
+				<tbody>
+					<tr><td><div class="tok"><span class="tok-mark" aria-hidden="true">WA</span><b>WAFFLE</b></div></td><td><span class="chip risk"><svg class="i"><use href="#i-alert"/></svg>41 min</span></td><td class="r num hide-sm">$9K</td><td class="r num loss"><span class="og l"></span>−$155</td></tr>
+					<tr><td><div class="tok"><span class="tok-mark" aria-hidden="true">BR</span><b>BRISK</b></div></td><td><span class="chip risk"><svg class="i"><use href="#i-alert"/></svg>22 min</span></td><td class="r num hide-sm">$14K</td><td class="r num loss"><span class="og l"></span>−$40</td></tr>
+					<tr><td><div class="tok"><span class="tok-mark" aria-hidden="true">HU</span><b>HUSK</b></div></td><td><span class="chip risk"><svg class="i"><use href="#i-alert"/></svg>5 h</span></td><td class="r num hide-sm">$22K</td><td class="r num loss"><span class="og l"></span>−$210</td></tr>
+				</tbody>
+			</table>
+			<div class="more" style="padding-inline:6px"><span>3 of 12 positions</span><a class="link" href="journal.html">Open the sample journal</a></div>
+		</div>
+		<div>
+			<article class="exhibit">
+				<h2><span class="exhibit-no">Exhibit 1</span>Lost $840 on tokens under 24 hours old</h2>
+				<p class="ex-sub">Realized result by token age at the first buy</p>
+				<div class="fig"><div class="hbars" role="table" aria-label="Realized result by token age at buy" style="--zero:52.33%"><div class="hb-band" aria-hidden="true"><span><b>Under 24 h</b>12 positions · −$840</span></div><div class="hb-row em" role="row"><div class="hb-label" role="rowheader"><b>&lt; 1 h</b><span>5 positions</span></div><div class="hb-lane" role="cell"><span class="hb-bar loss" style="left:16.86%;width:35.47%"></span><span class="hb-val num" style="right:calc(83.14% + 6px)">−$610</span></div></div>
+<div class="hb-row em" role="row"><div class="hb-label" role="rowheader"><b>1–24 h</b><span>7 positions</span></div><div class="hb-lane" role="cell"><span class="hb-bar loss" style="left:38.95%;width:13.37%"></span><span class="hb-val num" style="right:calc(61.05% + 6px)">−$230</span></div></div>
+<div class="hb-row" role="row"><div class="hb-label" role="rowheader"><b>1–7 d</b><span>10 positions</span></div><div class="hb-lane" role="cell"><span class="hb-bar gain" style="left:52.33%;width:28.26%"></span><span class="hb-val num" style="left:calc(80.58% + 6px)">+$486</span></div></div>
+<div class="hb-row" role="row"><div class="hb-label" role="rowheader"><b>7–30 d</b><span>9 positions</span></div><div class="hb-lane" role="cell"><span class="hb-bar loss" style="left:32.50%;width:19.83%"></span><span class="hb-val num" style="right:calc(67.50% + 6px)">−$341</span></div></div>
+<div class="hb-row" role="row"><div class="hb-label" role="rowheader"><b>&gt; 30 d</b><span>7 positions</span></div><div class="hb-lane" role="cell"><span class="hb-bar loss" style="left:22.27%;width:30.06%"></span><span class="hb-val num" style="right:calc(77.73% + 6px)">−$517</span></div></div><div class="hb-axis" aria-hidden="true"><span style="left:52.33%">$0</span></div></div></div>
+				<div class="source"><span>Source: CoinGecko onchain trades and pool data</span></div>
+			</article>
+		</div>
+	</div>
+</article>
+
+<div class="wrap">
+	<section class="contents">
+		<h2>What the journal shows</h2>
+		<div class="toc">
+			<div><h3>Every position, rebuilt</h3><p>Buys and sells grouped per token: cost, proceeds, result, hold time, and a Solscan link for every swap.</p></div>
+			<div><h3>What you bought into</h3><p>The pool’s age and liquidity when you bought, and how big your buy was next to the pool.</p></div>
+			<div><h3>What happened after you sold</h3><p>The price 24 hours and 7 days after each sell. You sold, then it went up 40 %: you will see it.</p></div>
+			<div><h3>Patterns, with exact numbers</h3><p>“You lose on tokens under 24 h old: 12 trades, −$840.” Each one opens to the trades that prove it.</p></div>
+			<div><h3>A card for the worst habit</h3><p>The headline finding as an image for X, with the numbers and the source on it.</p></div>
+			<div><h3>Our total, checked</h3><p>Compared with CoinGecko’s own PnL for the wallet. When they differ, we say by how much and why.</p></div>
+		</div>
+	</section>
+
+	<section class="checked">
+		<div>
+			<h2>The numbers are checked, in the open</h2>
+			<p>Every journal ends with a reconciliation: our realized result next to the figure CoinGecko reports for the same wallet. A gap is explained line by line, never hidden.</p>
+		</div>
+		<table>
+			<tbody>
+				<tr><td>Hindsight realized result</td><td class="r num loss">−$1,212</td></tr>
+				<tr><td>CoinGecko wallet PnL</td><td class="r num loss">−$1,187</td></tr>
+				<tr><td class="muted">Network and priority fees we count as cost</td><td class="r num muted">$19</td></tr>
+				<tr><td class="muted">2 swaps priced from the next hourly candle</td><td class="r num muted">$6</td></tr>
+				<tr class="total"><td>Difference, explained</td><td class="r num">$25</td></tr>
+			</tbody>
+		</table>
+	</section>
+
+	<footer class="home-foot attribution">
+		<span>Trades, prices, pools and PnL by <a href="https://www.coingecko.com/en/api">CoinGecko</a> onchain data. Transactions on <a href="https://solscan.io">Solscan</a>.</span>
+		<span>Sample figures on this page are illustrative.</span>
+	</footer>
+</div>
+</div>
+</body>
+</html>

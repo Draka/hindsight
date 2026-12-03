@@ -1,0 +1,10 @@
+import {cg,stats} from './lib.mjs';
+import fs from 'node:fs';
+const done=new Set(fs.readFileSync('t7.mjs','utf8').match(/[1-9A-HJ-NP-Za-km-z]{43,44}/g));
+const ws=JSON.parse(fs.readFileSync('/tmp/probe2.json')).filter(r=>r.n>=25&&r.n<300&&r.days>=4&&!done.has(r.w));
+const out=[];
+await Promise.all([1,2,3].map(async()=>{while(ws.length){const x=ws.pop();
+  const r=await cg(`/wallets/${x.w}/pnl`,{networks:'solana',per_page:300});
+  const a=r.json?.data?.attributes; if(!a)continue;
+  out.push(`${x.w} n30=${x.n} days=${x.days} real=${Math.round(a.total_realized_pnl_usd)} unr=${Math.round(a.total_unrealized_pnl_usd)} tok=${a.total_tokens} buys=${a.token_stats.reduce((s,t)=>s+t.total_buy_count,0)}`)}}));
+console.log(out.join('\n'));

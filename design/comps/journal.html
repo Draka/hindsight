@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Journal · 7xKp…3mQe · Hindsight (comp, sample data)</title>
+<script>if (/dark/.test(location.search + location.hash)) document.documentElement.classList.add('dark');</script>
+<link rel="stylesheet" href="hindsight.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+	<symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+	<symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+	<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></symbol>
+	<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+	<symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></symbol>
+	<symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+	<symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></symbol>
+	<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+	<symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol>
+	<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+	<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+</svg>
+
+<header class="masthead">
+	<a class="wordmark" href="home.html"><b>Hindsight</b><span>Trade journal</span></a>
+	<span class="spacer"></span>
+	<a class="btn btn-sm hide-sm" style="color:var(--color-on-house-muted)" href="home.html"><svg class="i"><use href="#i-search"/></svg>Check another wallet</a>
+	<nav class="seg hide-sm" aria-label="Language"><a href="#" aria-current="true">EN</a><a href="#">ES</a></nav>
+	<button class="icon-btn" aria-label="Dark theme"><svg class="i"><use href="#i-moon"/></svg></button>
+	<a class="btn btn-sm btn-house" href="#"><svg class="i"><use href="#i-wallet"/></svg><span class="hide-sm">Connect wallet</span></a>
+</header>
+
+<div class="frame">
+	<aside class="side" aria-label="Key data">
+		<div>
+			<div class="wallet"><span class="mono">7xKp…3mQe</span>
+				<button class="icon-btn" aria-label="Copy address"><svg class="i"><use href="#i-copy"/></svg></button>
+				<a class="icon-btn" href="#" aria-label="Open on Solscan"><svg class="i"><use href="#i-ext"/></svg></a>
+			</div>
+			<div class="window"><span class="num">Sep 4 – Dec 2, 2026</span>
+				<nav class="seg-paper" aria-label="Window"><a href="#">30 d</a><a href="#" aria-current="true">90 d</a></nav>
+			</div>
+		</div>
+
+		<dl class="kd">
+			<div class="big"><dt>Realized result</dt><dd class="loss">−$1,212</dd></div>
+			<div><dt>Positions</dt><dd class="num">38<small>13 won · 25 lost</small></dd></div>
+			<div><dt>Trades</dt><dd class="num">112<small>71 buys · 41 sells</small></dd></div>
+			<div><dt>Median hold</dt><dd class="num">9 h 40 m</dd></div>
+			<div class="recon-row"><dt>Reconciliation</dt><dd><a class="link" href="#reconciliation" style="font-size:13px">$25 from CoinGecko</a></dd></div>
+		</dl>
+
+		<div class="findex-wrap">
+			<h2>Findings</h2>
+			<nav class="findex" aria-label="Findings">
+				<a href="#ex1" aria-current="true"><span class="no">Exh. 1</span><span class="t">Tokens under 24 h old cost you $840</span><span class="w"><s><i style="width:32%"></i></s><span class="num">12 positions</span></span></a>
+				<a href="pattern.html"><span class="no">Exh. 2</span><span class="t">You sell early</span><span class="w"><s><i style="width:100%"></i></s><span class="num">41 sells</span></span></a>
+				<a href="#ex3"><span class="no">Exh. 3</span><span class="t">3 positions made 77 % of your gains</span><span class="w"><s><i style="width:7%"></i></s><span class="num">3 positions</span></span></a>
+				<a href="#ex4"><span class="no">Exh. 4</span><span class="t">Your win rate drops after a loss</span><span class="w"><s><i style="width:90%"></i></s><span class="num">37 pairs</span></span></a>
+			</nav>
+		</div>
+
+		<div class="share-wrap">
+			<a class="btn btn-quiet btn-sm" href="share-card.html" style="width:100%"><svg class="i"><use href="#i-share"/></svg>Share the key finding</a>
+		</div>
+	</aside>
+
+	<main class="paper">
+		<div class="top">
+			<div class="crumb">Journal for <span class="mono" style="color:var(--color-text)">7xKp…3mQe</span> · 90 days · built Dec 2, 2026 14:05 UTC</div>
+			<span class="sample">Sample data</span>
+		</div>
+		<div class="mobile-only" style="margin-bottom:12px"><span class="sample">Sample data</span></div>
+
+		<div class="finding">
+			<h1>Tokens under 24 hours old cost you <span class="loss">$840</span>.</h1>
+			<p><b>12 of your 38 positions</b> were opened less than a day after the pool launched, and <b>10 of them</b> closed at a loss. Across the other 26 you were close to even: <b class="num">−$372</b>. See Exhibit 1 for the split by age, and the 12 trades behind it.</p>
+			<div class="actions">
+				<a class="btn btn-primary" href="pattern.html">See the 12 positions<svg class="i"><use href="#i-arrow"/></svg></a>
+				<a class="btn btn-quiet" href="share-card.html"><svg class="i"><use href="#i-share"/></svg>Share</a>
+			</div>
+		</div>
+
+		<div class="exhibits">
+			<article class="exhibit" id="ex1">
+				<h2><span class="exhibit-no">Exhibit 1</span>You lost $840 on tokens under 24 hours old</h2>
+				<p class="ex-sub">Result by token age at your first buy</p>
+				<div class="fig"><div class="hbars" role="table" aria-label="Realized result by token age at buy" style="--zero:52.33%"><div class="hb-band" aria-hidden="true"><span><b>Under 24 h</b>12 positions · −$840</span></div><div class="hb-row em" role="row"><div class="hb-label" role="rowheader"><b>&lt; 1 h</b><span>5 positions</span></div><div class="hb-lane" role="cell"><span class="hb-bar loss" style="left:16.86%;width:35.47%"></span><span class="hb-val num" style="right:calc(83.14% + 6px)">−$610</span></div></div>
+<div class="hb-row em" role="row"><div class="hb-label" role="rowheader"><b>1–24 h</b><span>7 positions</span></div><div class="hb-lane" role="cell"><span class="hb-bar loss" style="left:38.95%;width:13.37%"></span><span class="hb-val num" style="right:calc(61.05% + 6px)">−$230</span></div></div>
+<div class="hb-row" role="row"><div class="hb-label" role="rowheader"><b>1–7 d</b><span>10 positions</span></div><div class="hb-lane" role="cell"><span class="hb-bar gain" style="left:52.33%;width:28.26%"></span><span class="hb-val num" style="left:calc(80.58% + 6px)">+$486</span></div></div>
+<div class="hb-row" role="row"><div class="hb-label" role="rowheader"><b>7–30 d</b><span>9 positions</span></div><div class="hb-lane" role="cell"><span class="hb-bar loss" style="left:32.50%;width:19.83%"></span><span class="hb-val num" style="right:calc(67.50% + 6px)">−$341</span></div></div>
+<div class="hb-row" role="row"><div class="hb-label" role="rowheader"><b>&gt; 30 d</b><span>7 positions</span></div><div class="hb-lane" role="cell"><span class="hb-bar loss" style="left:22.27%;width:30.06%"></span><span class="hb-val num" style="right:calc(77.73% + 6px)">−$517</span></div></div><div class="hb-axis" aria-hidden="true"><span style="left:52.33%">$0</span></div></div></div>
+				<div class="source"><span>Source: CoinGecko onchain trades and pool data · 38 positions</span><a class="link" href="pattern.html">See 12 positions</a></div>
+			</article>
+
+			<article class="exhibit" id="ex2">
+				<h2><span class="exhibit-no">Exhibit 2</span>You sell early: the price was up a median 22 % a week later</h2>
+				<p class="ex-sub">Price 7 days after each sell, vs. your sell price</p>
+				<div class="fig"><div class="strip" role="img" aria-label="41 sells. Seven days later the price was higher on 29 of them. Median +22 percent.">
+<div class="st-plot"><span class="st-zero" style="left:29.41%"></span><span class="st-med" style="left:38.04%"><i>Median +22 %</i></span><span class="sd down" style="--x:5.49%;--r:0" title="−61 %"></span><span class="sd down" style="--x:13.73%;--r:0" title="−40 %"></span><span class="sd down" style="--x:16.47%;--r:0" title="−33 %"></span><span class="sd down" style="--x:18.82%;--r:0" title="−27 %"></span><span class="sd down" style="--x:20.78%;--r:-1" title="−22 %"></span><span class="sd down" style="--x:22.35%;--r:0" title="−18 %"></span><span class="sd down" style="--x:23.53%;--r:-1" title="−15 %"></span><span class="sd down" style="--x:24.71%;--r:0" title="−12 %"></span><span class="sd down" style="--x:25.88%;--r:-1" title="−9 %"></span><span class="sd down" style="--x:26.27%;--r:1" title="−8 %"></span><span class="sd down" style="--x:27.45%;--r:0" title="−5 %"></span><span class="sd down" style="--x:28.24%;--r:-1" title="−3 %"></span><span class="sd up" style="--x:30.98%;--r:0" title="+4 %"></span><span class="sd up" style="--x:33.73%;--r:0" title="+11 %"></span><span class="sd up" style="--x:34.90%;--r:-1" title="+14 %"></span><span class="sd up" style="--x:35.69%;--r:1" title="+16 %"></span><span class="sd up" style="--x:36.47%;--r:0" title="+18 %"></span><span class="sd up" style="--x:36.86%;--r:-2" title="+19 %"></span><span class="sd up" style="--x:37.65%;--r:-1" title="+21 %"></span><span class="sd up" style="--x:38.04%;--r:1" title="+22 %"></span><span class="sd up" style="--x:38.04%;--r:2" title="+22 %"></span><span class="sd up" style="--x:38.43%;--r:-3" title="+23 %"></span><span class="sd up" style="--x:38.82%;--r:0" title="+24 %"></span><span class="sd up" style="--x:39.22%;--r:-2" title="+25 %"></span><span class="sd up" style="--x:39.61%;--r:3" title="+26 %"></span><span class="sd up" style="--x:40.00%;--r:-1" title="+27 %"></span><span class="sd up" style="--x:40.39%;--r:1" title="+28 %"></span><span class="sd up" style="--x:41.18%;--r:0" title="+30 %"></span><span class="sd up" style="--x:42.35%;--r:-1" title="+33 %"></span><span class="sd up" style="--x:43.92%;--r:0" title="+37 %"></span><span class="sd up" style="--x:45.49%;--r:-1" title="+41 %"></span><span class="sd up" style="--x:46.67%;--r:0" title="+44 %"></span><span class="sd up" style="--x:48.24%;--r:-1" title="+48 %"></span><span class="sd up" style="--x:49.80%;--r:0" title="+52 %"></span><span class="sd up" style="--x:64.31%;--r:0" title="+89 %"></span><span class="sd up" style="--x:64.71%;--r:-1" title="+90 %"></span><span class="sd up" style="--x:66.67%;--r:0" title="+95 %"></span><span class="sd up" style="--x:84.31%;--r:0" title="+140 %"></span><span class="sd up" style="--x:88.24%;--r:0" title="+150 %"></span><span class="sd up over" style="--x:96.08%;--r:0" title="+268 %"></span><span class="sd up over" style="--x:96.08%;--r:-1" title="+412 %"></span><span class="st-gutter" style="left:88.24%"></span><span class="st-over">&gt; +150 %</span></div>
+<div class="st-ticks num"><span style="left:9.80%">−50%</span><span style="left:29.41%">0</span><span style="left:49.02%">+50%</span><span style="left:68.63%">+100%</span><span style="left:88.24%">+150%</span></div></div></div>
+				<div class="source"><span><span class="og g c"></span>higher a week later: 29 &nbsp; <span class="og l c"></span>lower: 12 · Source: CoinGecko OHLCV</span><a class="link" href="pattern.html">See 41 sells</a></div>
+			</article>
+
+			<article class="exhibit" id="ex3">
+				<h2><span class="exhibit-no">Exhibit 3</span>3 positions made 77 % of your gains</h2>
+				<p class="ex-sub">Realized result per position, best to worst</p>
+				<div class="fig"><div class="cols" role="img" aria-label="38 positions sorted by result. The top three made $2,270 of $2,960 in gains." style="--zero:29.63%"><div class="cc-plot"><span class="cc-zero"></span><span class="cc-col"><span class="cc gain" style="bottom:29.63%;height:70.37%" title="+$1,140"></span></span><span class="cc-col"><span class="cc gain" style="bottom:29.63%;height:44.44%" title="+$720"></span></span><span class="cc-col"><span class="cc gain" style="bottom:29.63%;height:25.31%" title="+$410"></span></span><span class="cc-col"><span class="cc gain" style="bottom:29.63%;height:9.26%" title="+$150"></span></span><span class="cc-col"><span class="cc gain" style="bottom:29.63%;height:6.79%" title="+$110"></span></span><span class="cc-col"><span class="cc gain" style="bottom:29.63%;height:5.86%" title="+$95"></span></span><span class="cc-col"><span class="cc gain" style="bottom:29.63%;height:4.94%" title="+$80"></span></span><span class="cc-col"><span class="cc gain" style="bottom:29.63%;height:4.01%" title="+$65"></span></span><span class="cc-col"><span class="cc gain" style="bottom:29.63%;height:3.40%" title="+$55"></span></span><span class="cc-col"><span class="cc gain" style="bottom:29.63%;height:2.78%" title="+$45"></span></span><span class="cc-col"><span class="cc gain" style="bottom:29.63%;height:2.16%" title="+$35"></span></span><span class="cc-col"><span class="cc gain" style="bottom:29.63%;height:1.85%" title="+$30"></span></span><span class="cc-col"><span class="cc gain" style="bottom:29.63%;height:1.54%" title="+$25"></span></span><span class="cc-col"><span class="cc loss" style="top:70.37%;height:0.93%" title="−$15"></span></span><span class="cc-col"><span class="cc loss" style="top:70.37%;height:1.23%" title="−$20"></span></span><span class="cc-col"><span class="cc loss" style="top:70.37%;height:1.54%" title="−$25"></span></span><span class="cc-col"><span class="cc loss" style="top:70.37%;height:1.85%" title="−$30"></span></span><span class="cc-col"><span class="cc loss" style="top:70.37%;height:2.47%" title="−$40"></span></span><span class="cc-col"><span class="cc loss" style="top:70.37%;height:2.78%" title="−$45"></span></span><span class="cc-col"><span class="cc loss" style="top:70.37%;height:3.09%" title="−$50"></span></span><span class="cc-col"><span class="cc loss" style="top:70.37%;height:3.70%" title="−$60"></span></span><span class="cc-col"><span class="cc loss" style="top:70.37%;height:4.32%" title="−$70"></span></span><span class="cc-col"><span class="cc loss" style="top:70.37%;height:4.94%" title="−$80"></span></span><span class="cc-col"><span class="cc loss" style="top:70.37%;height:5.56%" title="−$90"></span></span><span class="cc-col"><span class="cc loss" style="top:70.37%;height:6.17%" title="−$100"></span></span><span class="cc-col"><span class="cc loss" style="top:70.37%;height:7.41%" title="−$120"></span></span><span class="cc-col"><span class="cc loss" style="top:70.37%;height:8.64%" title="−$140"></span></span><span class="cc-col"><span class="cc loss" style="top:70.37%;height:10.19%" title="−$165"></span></span><span class="cc-col"><span class="cc loss" style="top:70.37%;height:11.73%" title="−$190"></span></span><span class="cc-col"><span class="cc loss" style="top:70.37%;height:13.58%" title="−$220"></span></span><span class="cc-col"><span class="cc loss" style="top:70.37%;height:14.32%" title="−$232"></span></span><span class="cc-col"><span class="cc loss" style="top:70.37%;height:15.43%" title="−$250"></span></span><span class="cc-col"><span class="cc loss" style="top:70.37%;height:17.28%" title="−$280"></span></span><span class="cc-col"><span class="cc loss" style="top:70.37%;height:19.14%" title="−$310"></span></span><span class="cc-col"><span class="cc loss" style="top:70.37%;height:21.60%" title="−$350"></span></span><span class="cc-col"><span class="cc loss" style="top:70.37%;height:24.07%" title="−$390"></span></span><span class="cc-col"><span class="cc loss" style="top:70.37%;height:25.93%" title="−$420"></span></span><span class="cc-col"><span class="cc loss" style="top:70.37%;height:29.63%" title="−$480"></span></span><span class="cc-note top3"><b class="num">+$2,270</b> top 3</span><span class="cc-note rest"><b class="num">−$3,482</b> the other 35</span></div></div></div>
+				<div class="source"><span>PIPKIN +$1,140 · GLORB +$720 · SNOOT +$410 · Source: CoinGecko onchain trades</span><a class="link" href="#">See 3 positions</a></div>
+			</article>
+
+			<article class="exhibit" id="ex4">
+				<h2><span class="exhibit-no">Exhibit 4</span>Your win rate drops after a loss</h2>
+				<p class="ex-sub">Share of positions that closed in profit</p>
+				<div class="fig meters">
+					<div class="meter"><span class="k">After a win</span><span class="track"><span class="fill" style="width:47%"></span></span><span class="v">47 %<small>8 of 17</small></span></div>
+					<div class="meter em"><span class="k">After a loss</span><span class="track"><span class="fill" style="width:20%"></span></span><span class="v">20 %<small>4 of 20</small></span></div>
+					<div class="meter"><span class="k">All positions</span><span class="track"><span class="fill" style="width:34%"></span></span><span class="v">34 %<small>13 of 38</small></span></div>
+				</div>
+				<div class="source"><span>Next position opened after each close · Source: CoinGecko onchain trades</span><a class="link" href="#">See 20 positions</a></div>
+			</article>
+		</div>
+
+		<section class="block" id="positions">
+			<div class="block-head"><h2>Positions</h2><p>Rebuilt from 112 swaps. Every row links to its transactions on Solscan.</p></div>
+			<div class="filters" role="toolbar" aria-label="Filter positions">
+				<a class="filter" aria-pressed="true" href="#">All <span class="num">38</span></a>
+				<a class="filter" aria-pressed="false" href="#">Won <span class="num">13</span></a>
+				<a class="filter" aria-pressed="false" href="#">Lost <span class="num">25</span></a>
+				<a class="filter" aria-pressed="false" href="#"><svg class="i" style="width:13px;height:13px"><use href="#i-clock"/></svg>Under 24 h old <span class="num">12</span></a>
+				<a class="filter" aria-pressed="false" href="#">Still open <span class="num">4</span></a>
+				<span class="spacer"></span>
+				<span class="sort muted" style="font-size:13px">Sorted by last trade</span>
+			</div>
+			<table class="pos-table">
+				<thead><tr><th>Token</th><th>Held</th><th class="r">Buys / sells</th><th class="r">Cost</th><th class="r">Proceeds</th><th class="r sorted">Result</th><th class="r">7 d after sell</th><th>At first buy</th><th><span class="sr" style="position:absolute;clip:rect(0 0 0 0)">Solscan</span></th></tr></thead>
+				<tbody>
+					<tr><td><div class="tok"><span class="tok-mark" aria-hidden="true">PI</span><div><b>PIPKIN</b><span class="sub num">Nov 24 → Nov 28</span></div></div></td><td class="num hide-sm">4 d 2 h</td><td class="r num hide-sm">2 / 3</td><td class="r num hide-sm">$840</td><td class="r num hide-sm">$1,980</td><td class="r num res gain"><span class="og g"></span>+$1,140</td><td class="r num hide-sm gain">+412 %</td><td class="ctxc"><span class="ctx"><span class="chip">Pool 6 d</span><span class="chip">Liq $410K</span><span class="chip">0.2 % of pool</span></span></td><td class="meta muted num" style="font-size:12px">Held 4 d 2 h · cost $840 · 7 d after: +412 %</td><td class="ext"><a href="#" aria-label="PIPKIN on Solscan"><svg class="i"><use href="#i-ext"/></svg></a></td></tr>
+					<tr><td><div class="tok"><span class="tok-mark" aria-hidden="true">BR</span><div><b>BRISK</b><span class="sub num">Nov 21 → Nov 21</span></div></div></td><td class="num hide-sm">38 m</td><td class="r num hide-sm">1 / 1</td><td class="r num hide-sm">$300</td><td class="r num hide-sm">$260</td><td class="r num res loss"><span class="og l"></span>−$40</td><td class="r num hide-sm gain">+268 %</td><td class="ctxc"><span class="ctx"><span class="chip risk"><svg class="i"><use href="#i-alert"/></svg>Pool 22 min</span><span class="chip risk"><svg class="i"><use href="#i-alert"/></svg>Liq $14K</span><span class="chip risk"><svg class="i"><use href="#i-alert"/></svg>2.1 % of pool</span></span></td><td class="meta muted num" style="font-size:12px">Held 38 m · cost $300 · 7 d after: +268 %</td><td class="ext"><a href="#" aria-label="BRISK on Solscan"><svg class="i"><use href="#i-ext"/></svg></a></td></tr>
+					<tr><td><div class="tok"><span class="tok-mark" aria-hidden="true">ZO</span><div><b>ZORP</b><span class="sub num">Nov 19 → Nov 19</span></div></div></td><td class="num hide-sm">1 h 12 m</td><td class="r num hide-sm">1 / 2</td><td class="r num hide-sm">$260</td><td class="r num hide-sm">$220</td><td class="r num res loss"><span class="og l"></span>−$40</td><td class="r num hide-sm gain">+140 %</td><td class="ctxc"><span class="ctx"><span class="chip risk"><svg class="i"><use href="#i-alert"/></svg>Pool 3 h</span><span class="chip">Liq $96K</span><span class="chip">0.3 % of pool</span></span></td><td class="meta muted num" style="font-size:12px">Held 1 h 12 m · cost $260 · 7 d after: +140 %</td><td class="ext"><a href="#" aria-label="ZORP on Solscan"><svg class="i"><use href="#i-ext"/></svg></a></td></tr>
+					<tr><td><div class="tok"><span class="tok-mark" aria-hidden="true">WA</span><div><b>WAFFLE</b><span class="sub num">Nov 11 → Nov 11</span></div></div></td><td class="num hide-sm">19 m</td><td class="r num hide-sm">2 / 1</td><td class="r num hide-sm">$250</td><td class="r num hide-sm">$95</td><td class="r num res loss"><span class="og l"></span>−$155</td><td class="r num hide-sm gain">+90 %</td><td class="ctxc"><span class="ctx"><span class="chip risk"><svg class="i"><use href="#i-alert"/></svg>Pool 41 min</span><span class="chip risk"><svg class="i"><use href="#i-alert"/></svg>Liq $9K</span><span class="chip risk"><svg class="i"><use href="#i-alert"/></svg>2.8 % of pool</span></span></td><td class="meta muted num" style="font-size:12px">Held 19 m · cost $250 · 7 d after: +90 %</td><td class="ext"><a href="#" aria-label="WAFFLE on Solscan"><svg class="i"><use href="#i-ext"/></svg></a></td></tr>
+					<tr><td><div class="tok"><span class="tok-mark" aria-hidden="true">GL</span><div><b>GLORB</b><span class="sub num">Sep 14 → Sep 22</span></div></div></td><td class="num hide-sm">8 d 5 h</td><td class="r num hide-sm">3 / 2</td><td class="r num hide-sm">$300</td><td class="r num hide-sm">$1,020</td><td class="r num res gain"><span class="og g"></span>+$720</td><td class="r num hide-sm loss">−22 %</td><td class="ctxc"><span class="ctx"><span class="chip">Pool 19 d</span><span class="chip">Liq $1.2M</span><span class="chip">0.1 % of pool</span></span></td><td class="meta muted num" style="font-size:12px">Held 8 d 5 h · cost $300 · 7 d after: −22 %</td><td class="ext"><a href="#" aria-label="GLORB on Solscan"><svg class="i"><use href="#i-ext"/></svg></a></td></tr>
+					<tr><td><div class="tok"><span class="tok-mark" aria-hidden="true">HU</span><div><b>HUSK</b><span class="sub num">Sep 12 → Sep 12</span></div></div></td><td class="num hide-sm">2 h 50 m</td><td class="r num hide-sm">1 / 1</td><td class="r num hide-sm">$270</td><td class="r num hide-sm">$60</td><td class="r num res loss"><span class="og l"></span>−$210</td><td class="r num hide-sm loss">−61 %</td><td class="ctxc"><span class="ctx"><span class="chip risk"><svg class="i"><use href="#i-alert"/></svg>Pool 5 h</span><span class="chip risk"><svg class="i"><use href="#i-alert"/></svg>Liq $22K</span><span class="chip">1.2 % of pool</span></span></td><td class="meta muted num" style="font-size:12px">Held 2 h 50 m · cost $270 · 7 d after: −61 %</td><td class="ext"><a href="#" aria-label="HUSK on Solscan"><svg class="i"><use href="#i-ext"/></svg></a></td></tr>
+				</tbody>
+			</table>
+			<div class="more"><span>6 of 38 positions</span><a class="link" href="#">Show all 38</a></div>
+		</section>
+
+		<section class="block" id="reconciliation">
+			<div class="block-head"><h2>Reconciliation</h2><p>Our total, checked against CoinGecko’s own figure for this wallet.</p></div>
+			<div class="recon">
+				<table>
+					<tbody>
+						<tr><td>Hindsight realized result</td><td class="r num loss">−$1,212</td></tr>
+						<tr><td>CoinGecko wallet PnL (realized)</td><td class="r num loss">−$1,187</td></tr>
+						<tr class="total"><td>Difference</td><td class="r num">$25 · 2.1 %</td></tr>
+					</tbody>
+				</table>
+				<div>
+					<p><b style="color:var(--color-text)">Where the $25 comes from.</b> $19 is network and priority fees, which we count as cost and CoinGecko does not. $6 comes from 2 swaps routed through a pool CoinGecko had no price for at that minute; we priced them from the next hourly candle.</p>
+					<p>Not included: 4 positions still open (unrealized). Transfers in and out of the wallet are not trades and are left out. <a class="link" href="#">How we rebuild positions</a></p>
+				</div>
+			</div>
+		</section>
+
+		<footer class="foot attribution">
+			<span>Trades, prices, pools and PnL by <a href="https://www.coingecko.com/en/api">CoinGecko</a> onchain data. Transactions on <a href="https://solscan.io">Solscan</a>.</span>
+			<span>Read-only. Hindsight never signs or moves anything.</span>
+		</footer>
+	</main>
+</div>
+</body>
+</html>

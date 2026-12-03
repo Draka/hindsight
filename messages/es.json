@@ -1,0 +1,5 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"app_name": "Hindsight",
+	"placeholder_lead": "Un diario de trading automático para wallets de Solana."
+}

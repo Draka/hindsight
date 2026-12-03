@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>You sell early · Exhibit 2 · Hindsight (comp, sample data)</title>
+<script>if (/dark/.test(location.search + location.hash)) document.documentElement.classList.add('dark');</script>
+<link rel="stylesheet" href="hindsight.css">
+<style>
+	.back { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--color-muted); text-decoration: none; }
+	.back:hover { color: var(--color-text); }
+	.back svg { rotate: 180deg; }
+	.p-head { max-width: 820px; margin-top: 8px; }
+	.p-head h1 { font-size: 36px; line-height: 1.1; letter-spacing: -0.022em; font-weight: 780; }
+	.p-head h1 .exhibit-no { font-size: 15px; vertical-align: 0.4em; }
+	.p-head p { margin-top: 14px; font-size: 17px; line-height: 1.5; color: var(--color-muted); max-width: 66ch; }
+	.p-head p b { color: var(--color-text); font-weight: 650; }
+	.side p { font-size: 13.5px; color: var(--color-muted); }
+	.side p + p { margin-top: 8px; }
+	.side p b { color: var(--color-text); font-weight: 650; }
+	.counter { display: grid; gap: 6px; font-size: 13px; }
+	.counter div { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--color-border); }
+	.counter div:first-child { border-top: 2px solid var(--color-rule); }
+	.p-ex { margin-top: 40px; }
+	.lanes-table th.lane-h { padding-bottom: 4px; }
+	.legend { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; font-size: 12.5px; color: var(--color-muted); margin-top: 12px; }
+	.legend i { display: inline-block; vertical-align: -1px; margin-right: 6px; }
+	.lg-24 { width: 2px; height: 13px; background: var(--color-data-ink); border-radius: 1px; }
+	.lg-up { width: 10px; height: 10px; border-radius: 50%; background: var(--color-gain); }
+	.lg-down { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--color-loss); }
+	.lg-over { width: 9px; height: 9px; background: var(--color-gain); rotate: 45deg; border-radius: 1px; }
+	.lanes-table td { padding-block: 8px; }
+	@media (max-width: 960px) {
+		.p-head h1 { font-size: 28px; }
+		.p-head p { font-size: 16px; }
+		.side .about { display: none; }
+		.ppath { grid-template-columns: 36px minmax(0, 1fr) 92px; grid-template-rows: 180px 22px; }
+		.pp-end { font-size: 11px; }
+		.pp-end.q { display: none; }
+		.lanes-table thead tr { display: grid; grid-template-columns: minmax(0, 1fr); }
+		.lanes-table thead th { display: none; }
+		.lanes-table thead th.lane-h { display: block; border: 0; padding: 0 0 2px; }
+		.lanes-table thead { display: block; position: sticky; top: 52px; background: var(--color-surface); z-index: 2; }
+		.lanes-table tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 4px 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--color-border); }
+		.lanes-table td { border: 0; padding: 0; }
+		.lanes-table td:nth-child(3), .lanes-table td:nth-child(4), .lanes-table td:nth-child(7) { display: none; }
+		.lanes-table td.lane-cell { grid-column: 1 / -1; grid-row: 2; width: auto; min-width: 0; padding-top: 6px; }
+		.lanes-table tbody tr:nth-child(15) td { border-top: 0; }
+	}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+	<symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+	<symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+	<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></symbol>
+	<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+	<symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></symbol>
+	<symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+	<symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></symbol>
+	<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+	<symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol>
+	<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+	<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+</svg>
+
+<header class="masthead">
+	<a class="wordmark" href="home.html"><b>Hindsight</b><span>Trade journal</span></a>
+	<span class="spacer"></span>
+	<a class="btn btn-sm hide-sm" style="color:var(--color-on-house-muted)" href="home.html"><svg class="i"><use href="#i-search"/></svg>Check another wallet</a>
+	<nav class="seg hide-sm" aria-label="Language"><a href="#" aria-current="true">EN</a><a href="#">ES</a></nav>
+	<button class="icon-btn" aria-label="Dark theme"><svg class="i"><use href="#i-moon"/></svg></button>
+	<a class="btn btn-sm btn-house" href="#"><svg class="i"><use href="#i-wallet"/></svg><span class="hide-sm">Connect wallet</span></a>
+</header>
+
+
+<div class="frame">
+	<aside class="side" aria-label="About this finding">
+		<div>
+			<div class="wallet"><span class="mono">7xKp…3mQe</span>
+				<button class="icon-btn" aria-label="Copy address"><svg class="i"><use href="#i-copy"/></svg></button>
+				<a class="icon-btn" href="#" aria-label="Open on Solscan"><svg class="i"><use href="#i-ext"/></svg></a>
+			</div>
+			<div class="window"><span class="num">Sep 4 – Dec 2, 2026</span><span class="num">90 days</span></div>
+		</div>
+		<div class="about">
+			<h2>How we measured it</h2>
+			<p>For each sell we take the pool’s price at the minute of your swap, then the close of the hourly candle <b>24 hours</b> and <b>7 days</b> later, from CoinGecko OHLCV.</p>
+			<p>We report the <b>median</b>, because one runner (PIPKIN, +412 %) pulls the average up to +38 %.</p>
+		</div>
+		<div class="about">
+			<h2>Against this finding</h2>
+			<div class="counter">
+				<div><span>Sells that fell within 7 d</span><b class="num">12 of 41</b></div>
+				<div><span>Your best exit</span><b class="num">HUSK, −61 % after</b></div>
+				<div><span>Pools under $5K liquidity</span><b class="num">3 sells, excluded</b></div>
+			</div>
+		</div>
+		<div class="findex-wrap">
+			<h2>Other findings</h2>
+			<nav class="findex" aria-label="Findings">
+				<a href="journal.html#ex1"><span class="no">Exh. 1</span><span class="t">Tokens under 24 h old cost you $840</span></a>
+				<a href="pattern.html" aria-current="true"><span class="no">Exh. 2</span><span class="t">You sell early</span></a>
+				<a href="journal.html#ex3"><span class="no">Exh. 3</span><span class="t">3 positions made 77 % of your gains</span></a>
+				<a href="journal.html#ex4"><span class="no">Exh. 4</span><span class="t">Your win rate drops after a loss</span></a>
+			</nav>
+		</div>
+	</aside>
+
+	<main class="paper">
+		<div class="top" style="display:flex">
+			<a class="back" href="journal.html"><svg class="i"><use href="#i-arrow"/></svg>Journal</a>
+			<span class="sample">Sample data</span>
+		</div>
+
+		<div class="p-head">
+			<h1><span class="exhibit-no">Exhibit 2</span>You sell early. A week after you sold, the price was up a median 22 %.</h1>
+			<p>Of your <b>41 sells</b>, <b>29</b> were followed by a higher price 7 days later. The rise had mostly started within the first day: a median <b class="num">+9 %</b> after 24 hours.</p>
+		</div>
+
+		<article class="exhibit p-ex">
+			<h2><span class="exhibit-no">Exhibit 2a</span>The rise starts within hours of your sell</h2>
+			<p class="ex-sub">Price change after your 41 sells, relative to your sell price: median, and the middle half of sells</p>
+			<div class="fig"><div class="ppath" role="img" aria-label="Median price change after your sells: +2% after 1 hour, +9% after 24 hours, +22% after 7 days."><div class="pp-y num"><span style="top:100.00%">−20%</span><span style="top:77.78%">0</span><span style="top:55.56%">+20%</span><span style="top:33.33%">+40%</span><span style="top:11.11%">+60%</span></div><div class="pp-plot"><svg viewBox="0 0 600 220" preserveAspectRatio="none" class="chart"><g><line class="grid" x1="0" x2="600" y1="220" y2="220" vector-effect="non-scaling-stroke"/><line class="zero" x1="0" x2="600" y1="171.11111111111111" y2="171.11111111111111" vector-effect="non-scaling-stroke"/><line class="grid" x1="0" x2="600" y1="122.22222222222223" y2="122.22222222222223" vector-effect="non-scaling-stroke"/><line class="grid" x1="0" x2="600" y1="73.33333333333334" y2="73.33333333333334" vector-effect="non-scaling-stroke"/><line class="grid" x1="0" x2="600" y1="24.444444444444457" y2="24.444444444444457" vector-effect="non-scaling-stroke"/></g><polygon points="0,171.11111111111111 120,156.44444444444446 240,136.88888888888889 360,105.1111111111111 480,70.88888888888889 600,29.333333333333314 600,176 480,180.88888888888889 360,185.77777777777777 240,183.33333333333334 120,178.44444444444446 0,171.11111111111111" class="pp-band"/><polyline points="0,171.11111111111111 120,166.22222222222223 240,158.88888888888889 360,149.1111111111111 480,134.44444444444446 600,117.33333333333333" class="pp-line" vector-effect="non-scaling-stroke"/></svg><span class="pp-dot" style="left:0.00%;top:77.78%"></span><span class="pp-dot" style="left:20.00%;top:75.56%"></span><span class="pp-dot" style="left:40.00%;top:72.22%"></span><span class="pp-dot" style="left:60.00%;top:67.78%"></span><span class="pp-dot" style="left:80.00%;top:61.11%"></span><span class="pp-dot" style="left:100.00%;top:53.33%"></span><span class="pp-end" style="left:100%;top:53.33%"><b class="num">+22 %</b> median</span><span class="pp-end q" style="left:100%;top:13.33%"><span class="num">+58 %</span> upper quartile</span><span class="pp-end q" style="left:100%;top:80.00%"><span class="num">−2 %</span> lower quartile</span></div><div class="pp-x"><span style="left:0.00%">Sell</span><span style="left:20.00%">1 h</span><span style="left:40.00%">6 h</span><span style="left:60.00%">24 h</span><span style="left:80.00%">3 d</span><span style="left:100.00%">7 d</span></div></div></div>
+			<div class="source"><span>Shaded: middle half of sells, −2 % to +58 % at 7 days · Steps evenly spaced, not to time scale · Source: CoinGecko OHLCV, hourly closes</span></div>
+		</article>
+
+		<article class="exhibit p-ex">
+			<h2><span class="exhibit-no">Exhibit 2b</span>Every sell, 24 hours and 7 days later</h2>
+			<p class="ex-sub">Sorted by the 7-day change. The line runs from your sell price to where the price was a week later.</p>
+			<div class="legend"><span><i class="lg-24"></i>24 h later</span><span><i class="lg-up"></i>7 d later, higher</span><span><i class="lg-down"></i>7 d later, lower</span><span><i class="lg-over"></i>beyond +150 %</span><span><span class="og g"></span>/<span class="og l" style="margin-left:6px"></span>your result on the position</span></div>
+			<div class="fig">
+				<table class="lanes-table">
+					<thead><tr><th>Sell</th><th>Token</th><th>Sold</th><th class="r">Received</th><th class="r">Your result</th><th class="lane-h"><div class="lane-axis"><span style="left:9.80%">−50%</span><span style="left:29.41%">sell</span><span style="left:49.02%">+50%</span><span style="left:68.63%">+100%</span><span style="left:88.24%">+150%</span></div></th><th class="r">24 h</th><th class="r sorted">7 d</th></tr></thead>
+					<tbody>
+<tr><td><span class="code">#088</span></td><td><div class="tok"><span class="tok-mark" aria-hidden="true">PI</span><b>PIPKIN</b></div></td><td class="muted num">Nov 28</td><td class="r num">$1,480</td><td class="r num gain"><span class="og g"></span>+$640</td><td class="lane-cell"><div class="lane"><span class="ln-zero" style="left:29.41%"></span><span class="ln-seg up" style="left:29.41%;width:66.67%"></span><span class="ln-24" style="left:34.12%" title="24 h +12 %"></span><span class="ln-7 up over" style="left:96.08%"></span></div></td><td class="r num">+12 %</td><td class="r num strong gain">+412 %</td></tr>
+<tr><td><span class="code">#074</span></td><td><div class="tok"><span class="tok-mark" aria-hidden="true">BR</span><b>BRISK</b></div></td><td class="muted num">Nov 21</td><td class="r num">$260</td><td class="r num loss"><span class="og l"></span>−$40</td><td class="lane-cell"><div class="lane"><span class="ln-zero" style="left:29.41%"></span><span class="ln-seg up" style="left:29.41%;width:66.67%"></span><span class="ln-24" style="left:32.94%" title="24 h +9 %"></span><span class="ln-7 up over" style="left:96.08%"></span></div></td><td class="r num">+9 %</td><td class="r num strong gain">+268 %</td></tr>
+<tr><td><span class="code">#071</span></td><td><div class="tok"><span class="tok-mark" aria-hidden="true">ZO</span><b>ZORP</b></div></td><td class="muted num">Nov 19</td><td class="r num">$220</td><td class="r num loss"><span class="og l"></span>−$40</td><td class="lane-cell"><div class="lane"><span class="ln-zero" style="left:29.41%"></span><span class="ln-seg up" style="left:29.41%;width:54.90%"></span><span class="ln-24" style="left:41.57%" title="24 h +31 %"></span><span class="ln-7 up" style="left:84.31%"></span></div></td><td class="r num">+31 %</td><td class="r num strong gain">+140 %</td></tr>
+<tr><td><span class="code">#066</span></td><td><div class="tok"><span class="tok-mark" aria-hidden="true">NU</span><b>NUBBIN</b></div></td><td class="muted num">Nov 16</td><td class="r num">$180</td><td class="r num gain"><span class="og g"></span>+$25</td><td class="lane-cell"><div class="lane"><span class="ln-zero" style="left:29.41%"></span><span class="ln-seg up" style="left:29.41%;width:58.82%"></span><span class="ln-24" style="left:36.47%" title="24 h +18 %"></span><span class="ln-7 up" style="left:88.24%"></span></div></td><td class="r num">+18 %</td><td class="r num strong gain">+150 %</td></tr>
+<tr><td><span class="code">#064</span></td><td><div class="tok"><span class="tok-mark" aria-hidden="true">SN</span><b>SNOOT</b></div></td><td class="muted num">Nov 14</td><td class="r num">$610</td><td class="r num gain"><span class="og g"></span>+$410</td><td class="lane-cell"><div class="lane"><span class="ln-zero" style="left:29.41%"></span><span class="ln-seg up" style="left:29.41%;width:37.25%"></span><span class="ln-24" style="left:32.55%" title="24 h +8 %"></span><span class="ln-7 up" style="left:66.67%"></span></div></td><td class="r num">+8 %</td><td class="r num strong gain">+95 %</td></tr>
+<tr><td><span class="code">#059</span></td><td><div class="tok"><span class="tok-mark" aria-hidden="true">WA</span><b>WAFFLE</b></div></td><td class="muted num">Nov 11</td><td class="r num">$95</td><td class="r num loss"><span class="og l"></span>−$155</td><td class="lane-cell"><div class="lane"><span class="ln-zero" style="left:29.41%"></span><span class="ln-seg up" style="left:29.41%;width:35.29%"></span><span class="ln-24" style="left:46.67%" title="24 h +44 %"></span><span class="ln-7 up" style="left:64.71%"></span></div></td><td class="r num">+44 %</td><td class="r num strong gain">+90 %</td></tr>
+<tr><td><span class="code">#057</span></td><td><div class="tok"><span class="tok-mark" aria-hidden="true">QU</span><b>QUILL</b></div></td><td class="muted num">Nov 9</td><td class="r num">$140</td><td class="r num gain"><span class="og g"></span>+$20</td><td class="lane-cell"><div class="lane"><span class="ln-zero" style="left:29.41%"></span><span class="ln-seg up" style="left:29.41%;width:34.90%"></span><span class="ln-24" style="left:31.76%" title="24 h +6 %"></span><span class="ln-7 up" style="left:64.31%"></span></div></td><td class="r num">+6 %</td><td class="r num strong gain">+89 %</td></tr>
+<tr><td><span class="code">#052</span></td><td><div class="tok"><span class="tok-mark" aria-hidden="true">KE</span><b>KELP</b></div></td><td class="muted num">Nov 6</td><td class="r num">$340</td><td class="r num gain"><span class="og g"></span>+$60</td><td class="lane-cell"><div class="lane"><span class="ln-zero" style="left:29.41%"></span><span class="ln-seg up" style="left:29.41%;width:18.82%"></span><span class="ln-24" style="left:27.06%" title="24 h −6 %"></span><span class="ln-7 up" style="left:48.24%"></span></div></td><td class="r num">−6 %</td><td class="r num strong gain">+48 %</td></tr>
+<tr><td><span class="code">#047</span></td><td><div class="tok"><span class="tok-mark" aria-hidden="true">TO</span><b>TOAD</b></div></td><td class="muted num">Nov 2</td><td class="r num">$130</td><td class="r num loss"><span class="og l"></span>−$70</td><td class="lane-cell"><div class="lane"><span class="ln-zero" style="left:29.41%"></span><span class="ln-seg up" style="left:29.41%;width:16.08%"></span><span class="ln-24" style="left:36.86%" title="24 h +19 %"></span><span class="ln-7 up" style="left:45.49%"></span></div></td><td class="r num">+19 %</td><td class="r num strong gain">+41 %</td></tr>
+<tr><td><span class="code">#043</span></td><td><div class="tok"><span class="tok-mark" aria-hidden="true">CR</span><b>CRUMB</b></div></td><td class="muted num">Oct 30</td><td class="r num">$410</td><td class="r num gain"><span class="og g"></span>+$110</td><td class="lane-cell"><div class="lane"><span class="ln-zero" style="left:29.41%"></span><span class="ln-seg up" style="left:29.41%;width:12.94%"></span><span class="ln-24" style="left:30.59%" title="24 h +3 %"></span><span class="ln-7 up" style="left:42.35%"></span></div></td><td class="r num">+3 %</td><td class="r num strong gain">+33 %</td></tr>
+<tr><td><span class="code">#038</span></td><td><div class="tok"><span class="tok-mark" aria-hidden="true">MI</span><b>MILO</b></div></td><td class="muted num">Oct 24</td><td class="r num">$75</td><td class="r num loss"><span class="og l"></span>−$125</td><td class="lane-cell"><div class="lane"><span class="ln-zero" style="left:29.41%"></span><span class="ln-seg up" style="left:29.41%;width:10.59%"></span><span class="ln-24" style="left:38.04%" title="24 h +22 %"></span><span class="ln-7 up" style="left:40.00%"></span></div></td><td class="r num">+22 %</td><td class="r num strong gain">+27 %</td></tr>
+<tr><td><span class="code">#031</span></td><td><div class="tok"><span class="tok-mark" aria-hidden="true">BR</span><b>BRRR</b></div></td><td class="muted num">Oct 17</td><td class="r num">$260</td><td class="r num loss"><span class="og l"></span>−$20</td><td class="lane-cell"><div class="lane"><span class="ln-zero" style="left:29.41%"></span><span class="ln-seg up" style="left:29.41%;width:7.06%"></span><span class="ln-24" style="left:27.84%" title="24 h −4 %"></span><span class="ln-7 up" style="left:36.47%"></span></div></td><td class="r num">−4 %</td><td class="r num strong gain">+18 %</td></tr>
+<tr><td><span class="code">#027</span></td><td><div class="tok"><span class="tok-mark" aria-hidden="true">DO</span><b>DOGO</b></div></td><td class="muted num">Oct 12</td><td class="r num">$180</td><td class="r num gain"><span class="og g"></span>+$35</td><td class="lane-cell"><div class="lane"><span class="ln-zero" style="left:29.41%"></span><span class="ln-seg up" style="left:29.41%;width:4.31%"></span><span class="ln-24" style="left:32.94%" title="24 h +9 %"></span><span class="ln-7 up" style="left:33.73%"></span></div></td><td class="r num">+9 %</td><td class="r num strong gain">+11 %</td></tr>
+<tr><td><span class="code">#022</span></td><td><div class="tok"><span class="tok-mark" aria-hidden="true">ZE</span><b>ZEBU</b></div></td><td class="muted num">Oct 6</td><td class="r num">$510</td><td class="r num loss"><span class="og l"></span>−$190</td><td class="lane-cell"><div class="lane"><span class="ln-zero" style="left:29.41%"></span><span class="ln-seg up" style="left:29.41%;width:1.57%"></span><span class="ln-24" style="left:28.63%" title="24 h −2 %"></span><span class="ln-7 up" style="left:30.98%"></span></div></td><td class="r num">−2 %</td><td class="r num strong gain">+4 %</td></tr>
+<tr><td><span class="code">#016</span></td><td><div class="tok"><span class="tok-mark" aria-hidden="true">FL</span><b>FLAN</b></div></td><td class="muted num">Sep 29</td><td class="r num">$140</td><td class="r num loss"><span class="og l"></span>−$60</td><td class="lane-cell"><div class="lane"><span class="ln-zero" style="left:29.41%"></span><span class="ln-seg down" style="left:25.88%;width:3.53%"></span><span class="ln-24" style="left:25.10%" title="24 h −11 %"></span><span class="ln-7 down" style="left:25.88%"></span></div></td><td class="r num">−11 %</td><td class="r num strong loss">−9 %</td></tr>
+<tr><td><span class="code">#011</span></td><td><div class="tok"><span class="tok-mark" aria-hidden="true">GL</span><b>GLORB</b></div></td><td class="muted num">Sep 22</td><td class="r num">$1,020</td><td class="r num gain"><span class="og g"></span>+$720</td><td class="lane-cell"><div class="lane"><span class="ln-zero" style="left:29.41%"></span><span class="ln-seg down" style="left:20.78%;width:8.63%"></span><span class="ln-24" style="left:26.27%" title="24 h −8 %"></span><span class="ln-7 down" style="left:20.78%"></span></div></td><td class="r num">−8 %</td><td class="r num strong loss">−22 %</td></tr>
+<tr><td><span class="code">#006</span></td><td><div class="tok"><span class="tok-mark" aria-hidden="true">HU</span><b>HUSK</b></div></td><td class="muted num">Sep 12</td><td class="r num">$60</td><td class="r num loss"><span class="og l"></span>−$210</td><td class="lane-cell"><div class="lane"><span class="ln-zero" style="left:29.41%"></span><span class="ln-seg down" style="left:5.49%;width:23.92%"></span><span class="ln-24" style="left:15.69%" title="24 h −35 %"></span><span class="ln-7 down" style="left:5.49%"></span></div></td><td class="r num">−35 %</td><td class="r num strong loss">−61 %</td></tr>
+					</tbody>
+				</table>
+				<div class="more"><span>17 of 41 sells</span><a class="link" href="#">Show all 41</a></div>
+			</div>
+			<div class="source"><span>Each sell opens on Solscan · Source: CoinGecko onchain trades and OHLCV</span><a class="link" href="#">Download CSV</a></div>
+		</article>
+
+		<footer class="foot attribution">
+			<span>Trades, prices, pools and PnL by <a href="https://www.coingecko.com/en/api">CoinGecko</a> onchain data. Transactions on <a href="https://solscan.io">Solscan</a>.</span>
+			<span>Read-only. Hindsight never signs or moves anything.</span>
+		</footer>
+	</main>
+</div>
+</body>
+</html>

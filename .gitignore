@@ -1,0 +1,10 @@
+node_modules/
+.svelte-kit/
+.vercel/
+build/
+src/lib/paraglide/
+.env
+.env.*
+!.env.example
+.DS_Store
+project.inlang/cache/

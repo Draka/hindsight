@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1200">
+<title>Share card 1200×630 · Hindsight (comp, sample data)</title>
+<script>if (/dark/.test(location.search + location.hash)) document.documentElement.classList.add('dark');</script>
+<link rel="stylesheet" href="hindsight.css">
+<style>
+	html, body { width: 1200px; height: 630px; overflow: hidden; background: var(--color-surface); }
+	.card { width: 1200px; height: 630px; display: grid; grid-template-rows: 76px 490px 64px; overflow: hidden; }
+	.band { background: var(--color-house); color: var(--color-on-house); display: flex; align-items: center; justify-content: space-between; padding: 0 56px; }
+	.band .wordmark b { font-size: 30px; }
+	.band .wordmark span { font-size: 17px; }
+	.band .ex { font-size: 16px; font-weight: 750; font-stretch: 75%; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-on-house-muted); }
+	.main { overflow: hidden; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 56px; padding: 0 56px; align-items: center; }
+	.main h1 { font-size: 66px; line-height: 1.02; letter-spacing: -0.03em; font-weight: 820; font-stretch: 86%; }
+	.main h1 .loss { white-space: nowrap; }
+	.facts { margin-top: 22px; font-size: 21px; color: var(--color-muted); line-height: 1.4; }
+	.facts b { color: var(--color-text); }
+	.fig-wrap { border-top: 3px solid var(--color-rule); padding-top: 14px; }
+	.fig-wrap .cap { font-size: 15px; color: var(--color-muted); margin-bottom: 14px; }
+	.fig-wrap .hb-row { grid-template-columns: 96px minmax(0, 1fr); min-height: 46px; }
+	.fig-wrap .hb-label b { font-size: 17px; }
+	.fig-wrap .hb-label span { font-size: 13px; }
+	.fig-wrap .hb-lane { height: 40px; }
+	.fig-wrap .hb-bar { top: 7px; height: 26px; }
+	.fig-wrap .hb-val { font-size: 17px; }
+	.fig-wrap .hb-band { height: calc(2 * 46px + 6px + 10px); }
+	.fig-wrap .hb-band span { font-size: 14px; }
+	.fig-wrap .hb-band b { font-size: 15px; }
+	.fig-wrap .hb-axis { left: 106px; }
+	.fig-wrap .hb-axis span { font-size: 14px; }
+	.card-foot { display: flex; align-items: center; justify-content: space-between; padding: 0 56px; border-top: 1px solid var(--color-border); font-size: 16px; color: var(--color-muted); }
+	.card-foot .mono { color: var(--color-text); font-size: 17px; }
+	.card-foot .tag { color: var(--color-text); font-weight: 650; }
+</style>
+</head>
+<body>
+<div class="card">
+	<div class="band">
+		<span class="wordmark"><b>Hindsight</b><span>Trade journal · last 90 days</span></span>
+		<span class="ex">Exhibit 1 · Key finding</span>
+	</div>
+	<div class="main">
+		<div>
+			<h1>Tokens under 24 hours old cost this wallet <span class="loss">$840</span>.</h1>
+			<p class="facts"><b>12 positions</b> opened within a day of the pool’s launch. <b>10</b> closed at a loss.</p>
+		</div>
+		<div class="fig-wrap">
+			<p class="cap">Realized result by token age at the first buy</p>
+			<div class="hbars" role="table" aria-label="Realized result by token age at buy" style="--zero:52.33%"><div class="hb-band" aria-hidden="true"><span><b>Under 24 h</b>12 positions · −$840</span></div><div class="hb-row em" role="row"><div class="hb-label" role="rowheader"><b>&lt; 1 h</b><span>5 positions</span></div><div class="hb-lane" role="cell"><span class="hb-bar loss" style="left:16.86%;width:35.47%"></span><span class="hb-val num" style="right:calc(83.14% + 6px)">−$610</span></div></div>
+<div class="hb-row em" role="row"><div class="hb-label" role="rowheader"><b>1–24 h</b><span>7 positions</span></div><div class="hb-lane" role="cell"><span class="hb-bar loss" style="left:38.95%;width:13.37%"></span><span class="hb-val num" style="right:calc(61.05% + 6px)">−$230</span></div></div>
+<div class="hb-row" role="row"><div class="hb-label" role="rowheader"><b>1–7 d</b><span>10 positions</span></div><div class="hb-lane" role="cell"><span class="hb-bar gain" style="left:52.33%;width:28.26%"></span><span class="hb-val num" style="left:calc(80.58% + 6px)">+$486</span></div></div>
+<div class="hb-row" role="row"><div class="hb-label" role="rowheader"><b>7–30 d</b><span>9 positions</span></div><div class="hb-lane" role="cell"><span class="hb-bar loss" style="left:32.50%;width:19.83%"></span><span class="hb-val num" style="right:calc(67.50% + 6px)">−$341</span></div></div>
+<div class="hb-row" role="row"><div class="hb-label" role="rowheader"><b>&gt; 30 d</b><span>7 positions</span></div><div class="hb-lane" role="cell"><span class="hb-bar loss" style="left:22.27%;width:30.06%"></span><span class="hb-val num" style="right:calc(77.73% + 6px)">−$517</span></div></div><div class="hb-axis" aria-hidden="true"><span style="left:52.33%">$0</span></div></div>
+		</div>
+	</div>
+	<div class="card-foot">
+		<span><span class="mono">7xKp…3mQe</span> · Sep 4 – Dec 2, 2026 · Data: CoinGecko onchain</span>
+		<span style="display:flex;gap:14px;align-items:center"><span class="sample" style="font-size:13px">Sample data</span><span class="tag">Your history already knows why you lose.</span></span>
+	</div>
+</div>
+</body>
+</html>
