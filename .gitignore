@@ -8,3 +8,5 @@ src/lib/paraglide/
 !.env.example
 .DS_Store
 project.inlang/cache/
+tests/screenshots/
+tests/.chrome-profile/

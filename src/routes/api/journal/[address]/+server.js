@@ -8,7 +8,7 @@
 import { json } from '@sveltejs/kit';
 import { isSolanaAddress } from '#lib/address.js';
 import { DEFAULT_DAYS, MAX_DAYS } from '#lib/journal/constants.js';
-import { get } from '#lib/server/coingecko.js';
+import { get, NOW_STEP } from '#lib/server/coingecko.js';
 import { streamJournal } from '#lib/server/journal.js';
 
 /** @type {import('./$types').RequestHandler} */
@@ -19,7 +19,7 @@ export async function GET({ params, url }) {
 	if (!Number.isInteger(days) || days < 1 || days > MAX_DAYS) return json({ error: 'invalid_days', max: MAX_DAYS }, { status: 400 });
 	const firstOnly = url.searchParams.get('stage') === '1';
 	// A whole minute, so a repeat request inside the cache time reuses the cached calls
-	const now = Math.floor(Date.now() / 60_000) * 60;
+	const now = Math.floor(Date.now() / 1000 / NOW_STEP) * NOW_STEP;
 	const encoder = new TextEncoder();
 	const stages = streamJournal(get, params.address, { now, days });
 	// Stage 1 first, so a failure there is a real HTTP error and not a 200 with an error line

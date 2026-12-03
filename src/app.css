@@ -1,1 +1,137 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/archivo/wdth.css'; /* weight 100–900 and width 62–125 % in one file */
+@import '@fontsource/fragment-mono/400.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Colours are named for their job. Components use bg-surface, text-muted, text-gain…; dark mode only swaps
+   values here. No `dark:` utilities anywhere. house = the one plum band · accent = only things you can press ·
+   gain/loss = the sign of a number, never a judgement · risk = risk chips and the sample stamp */
+@theme {
+	--font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+	--font-mono: 'Fragment Mono', ui-monospace, monospace;
+
+	--color-background: #f4f3f6;
+	--color-surface: #ffffff;
+	--color-sunken: #efedf2;
+	--color-tint: #efedf2;
+	--color-border: #dedae4;
+	--color-rule: #1b1722;
+	--color-text: #1b1722;
+	--color-muted: #5f5a69;
+	--color-house: #2d1a40;
+	--color-on-house: #ffffff;
+	--color-on-house-muted: #cdbfe0;
+	--color-accent: #6b3fa0;
+	--color-on-accent: #ffffff;
+	--color-gain: #2563b8;
+	--color-loss: #b83c0a;
+	--color-risk: #8a5a00;
+	--color-risk-soft: #fbf1dc;
+	--color-data-ink: #3d3647;
+	--color-data-context: #a7a2b0;
+	--color-grid: #ebe8ef;
+	--color-axis: #c9c4d1;
+
+	--text-display: 4.25rem;
+	--text-display--line-height: 0.98;
+	--text-display--letter-spacing: -0.03em;
+	--text-finding: 2.5rem;
+	--text-finding--line-height: 1.08;
+	--text-finding--letter-spacing: -0.022em;
+	--text-section: 1.5rem;
+	--text-section--line-height: 1.2;
+	--text-exhibit: 1.1875rem;
+	--text-exhibit--line-height: 1.3;
+	--text-lede: 1.0625rem;
+	--text-lede--line-height: 1.5;
+	--text-body: 0.9375rem;
+	--text-body--line-height: 1.45;
+	--text-table: 0.875rem;
+	--text-small: 0.75rem;
+
+	--radius-xs: 2px;
+	--radius-sm: 4px;
+	--radius-md: 6px;
+	--radius-lg: 8px;
+
+	--shadow-pop: 0 10px 28px -6px rgb(27 23 34 / 0.18), 0 2px 6px rgb(27 23 34 / 0.08);
+	--shadow-sheet: 0 24px 60px -24px rgb(27 23 34 / 0.35), 0 2px 8px rgb(27 23 34 / 0.06);
+
+	--ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+	:root {
+		color-scheme: light;
+		accent-color: var(--color-accent);
+		scrollbar-color: var(--color-muted) transparent;
+	}
+	.dark {
+		color-scheme: dark;
+		--color-background: #121016;
+		--color-surface: #1a1720;
+		--color-sunken: #0e0c12;
+		--color-tint: #25212c;
+		--color-border: #2e2a37;
+		--color-rule: #ece9f1;
+		--color-text: #ece9f1;
+		--color-muted: #a39dae;
+		--color-house: #2a1a3e;
+		--color-on-house: #ffffff;
+		--color-on-house-muted: #c4b5da;
+		--color-accent: #c4a8f0;
+		--color-on-accent: #1e1324;
+		--color-gain: #5b9be6;
+		--color-loss: #ea7a45;
+		--color-risk: #e0b050;
+		--color-risk-soft: #2b2312;
+		--color-data-ink: #cfc9d8;
+		--color-data-context: #5c5766;
+		--color-grid: #26222d;
+		--color-axis: #423d4c;
+		--shadow-pop: 0 12px 32px -6px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.4);
+		--shadow-sheet: 0 24px 60px -20px rgb(0 0 0 / 0.7);
+	}
+	html, body {
+		height: 100%;
+		background: var(--color-background);
+		color: var(--color-text);
+		font-family: var(--font-sans);
+		-webkit-font-smoothing: antialiased;
+	}
+	body { font-size: var(--text-body); line-height: 1.45; } /* never on html: 1rem stays 16px */
+	::selection { background: color-mix(in oklab, var(--color-accent) 28%, transparent); }
+	:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+	h1, h2, h3 { text-wrap: balance; }
+	p { text-wrap: pretty; }
+	a { text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+}
+
+@layer utilities {
+	/* Exhibit numbers, table heads, the masthead wordmark: Archivo's condensed width, not another face */
+	.label-caps { font-size: var(--text-small); font-weight: 750; font-stretch: 75%; letter-spacing: 0.06em; text-transform: uppercase; }
+	.figures { font-variant-numeric: tabular-nums; } /* columns and axes only; never on standalone big numbers */
+}
+
+@layer base {
+	body { font-stretch: 100%; font-synthesis: none; }
+	button { cursor: pointer; }
+	button:disabled { cursor: default; }
+	table { border-collapse: collapse; width: 100%; }
+	/* Scrollbars follow the palette */
+	* { scrollbar-width: thin; scrollbar-color: var(--color-data-context) transparent; }
+	@media (prefers-reduced-motion: reduce) {
+		*, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+	}
+}
+
+/* Chart parts: marks use the data tokens, text uses text tokens (never the series colour) */
+.chart text { font-family: var(--font-sans); font-size: 11.5px; fill: var(--color-muted); font-variant-numeric: tabular-nums; }
+.chart .val { fill: var(--color-text); font-weight: 650; }
+
+@keyframes rise { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+@keyframes grow-x { from { scale: 0 1; } to { scale: 1 1; } }
+@keyframes grow-y { from { scale: 1 0; } to { scale: 1 1; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pulse-soft { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
