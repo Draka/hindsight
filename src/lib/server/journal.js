@@ -3,7 +3,7 @@
 //   Stage 2: transfers (label partial rows), pools and tokens (age, liquidity), then hourly candles per sold token (largest sells first)
 //   -> context, after-sell prices, patterns.
 import { buildJournal, seriesKey } from '#lib/journal/build.js';
-import { AFTER_HORIZONS, DAY, DEFAULT_DAYS, HOUR, MAX_DAYS, MAX_STALE_SECONDS } from '#lib/journal/constants.js';
+import { AFTER_HORIZONS, DAY, DEFAULT_DAYS, HOUR, MAX_CANDLE_TOKENS, MAX_DAYS, MAX_STALE_SECONDS } from '#lib/journal/constants.js';
 import { normalizeTrades } from '#lib/journal/legs.js';
 import { parsePools, parseTokens } from '#lib/journal/parse.js';
 import { fetchCandles, fetchPnl, fetchPools, fetchTokens, fetchWindowed } from './fetch.js';
@@ -35,7 +35,7 @@ export async function* streamJournal(get, address, opts = {}) {
 	transfersP.catch(() => {});
 	const [tradesRes, pnl] = await Promise.all([tradesP, pnlP]);
 	/** @type {import('#lib/types.js').JournalInputs} */
-	const base = { address, now, days, trades: tradesRes.rows, pnl, transfers: null };
+	const base = { address, now, days, trades: tradesRes.rows, pnl, transfers: null, truncated: tradesRes.truncated };
 	yield { ...buildJournal({ ...base, stage: 1, pools: null, tokens: null, candles: null }), cost: cost() };
 	base.transfers = (await transfersP)?.rows ?? null;
 
@@ -55,12 +55,19 @@ export async function* streamJournal(get, address, opts = {}) {
 	}
 	for (const r of poolRes ?? []) Object.assign(pools, parsePools(r));
 
-	// Candles for every pool of every sold token, largest sold value first
+	// Candles for every pool of every sold token, largest sold value first, at most MAX_CANDLE_TOKENS tokens
 	/** @type {Record<string, number[][]>} */
 	const candles = {};
+	/** Mints whose candle request failed: their after-sell prices are "unavailable", not "no data" @type {Set<string>} */
+	const failed = new Set();
+	/** @param {string} mint @param {Promise<number[][]>} p */
+	const tracked = (mint, p) => p.catch(() => (failed.add(mint), null));
 	const sold = new Map();
 	for (const l of legs) if (l.side === 'sell') sold.set(l.mint, (sold.get(l.mint) ?? 0) + l.usd);
-	const order = [...sold.entries()].sort((a, b) => b[1] - a[1]).map(([m]) => m);
+	const ranked = [...sold.entries()].sort((a, b) => b[1] - a[1]).map(([m]) => m);
+	const order = ranked.slice(0, MAX_CANDLE_TOKENS);
+	// Tokens past the cap are not looked up: their prices are unavailable, and the note says so
+	for (const mint of ranked.slice(MAX_CANDLE_TOKENS)) failed.add(mint);
 	await Promise.all(
 		order.map(async (mint) => {
 			const ml = legs.filter((l) => l.mint === mint);
@@ -70,7 +77,7 @@ export async function* streamJournal(get, address, opts = {}) {
 			const poolsOfMint = [...new Set(ml.map((l) => l.pool).filter((p) => !!p))].slice(0, 3);
 			await Promise.all(
 				poolsOfMint.map(async (pool) => {
-					const c = await soft(fetchCandles(counted, /** @type {string} */ (pool), mint, { start, end, now }));
+					const c = await tracked(mint, fetchCandles(counted, /** @type {string} */ (pool), mint, { start, end, now }));
 					if (c?.length) candles[seriesKey(/** @type {string} */ (pool), mint)] = c;
 				})
 			);
@@ -78,13 +85,13 @@ export async function* streamJournal(get, address, opts = {}) {
 			if (needsFallback(ml, poolsOfMint, candles, mint, now)) {
 				const top = (tokens[mint]?.topPools ?? []).find((p) => !poolsOfMint.includes(p));
 				if (top) {
-					const c = await soft(fetchCandles(counted, top, mint, { start: lastSell - HOUR, end, now }));
+					const c = await tracked(mint, fetchCandles(counted, top, mint, { start: lastSell - HOUR, end, now }));
 					if (c?.length) candles[seriesKey(top, mint)] = c;
 				}
 			}
 		})
 	);
-	yield { ...buildJournal({ ...base, stage: 2, pools, tokens, candles }), cost: cost() };
+	yield { ...buildJournal({ ...base, stage: 2, pools, tokens, candles, candleFailures: [...failed] }), cost: cost() };
 }
 
 /**

@@ -62,11 +62,17 @@ export function createCache({ max = 3000, now = Date.now } = {}) {
 			const hit = map.get(key);
 			if (hit && hit.expires > now()) return hit.value;
 			const value = load();
+			// Delete first, so a reloaded key moves to the end and the eviction below takes the oldest entry, not a hot one
+			map.delete(key);
 			map.set(key, { expires: now() + ttlMs, value });
 			value.catch(() => {
 				if (map.get(key)?.value === value) map.delete(key);
 			});
-			if (map.size > max) map.delete(/** @type {string} */ (map.keys().next().value));
+			if (map.size > max) {
+				const t = now();
+				for (const [k, v] of map) if (v.expires <= t) map.delete(k);
+				while (map.size > max) map.delete(/** @type {string} */ (map.keys().next().value));
+			}
 			return value;
 		},
 		get size() {

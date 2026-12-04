@@ -3,7 +3,8 @@
 import { DAY, HOUR, WINDOW_DAYS } from '#lib/journal/constants.js';
 
 const PER_PAGE = 300;
-const MAX_CURSOR_PAGES = 20;
+/** 20 pages of 300 = 6,000 rows per 30-day window; past that the window is marked truncated (its oldest rows are missing) */
+export const MAX_CURSOR_PAGES = 20;
 const MAX_CANDLE_PAGES = 4;
 const BATCH = 50;
 
@@ -29,10 +30,12 @@ export function windows(now, days) {
  * Rows of a windowed, cursor-paged wallet endpoint (trades or transfers), all windows in parallel.
  * @param {import('./client.js').Get} get @param {string} address @param {'trades' | 'transfers'} kind
  * @param {{ now: number, days: number }} opts
- * @returns {Promise<{ rows: any[], requests: number }>}
+ * @returns {Promise<{ rows: any[], requests: number, truncated: { from: number, to: number }[] }>}
  */
 export async function fetchWindowed(get, address, kind, { now, days }) {
 	let requests = 0;
+	/** @type {{ from: number, to: number }[]} */
+	const truncated = [];
 	const perWindow = await Promise.all(
 		windows(now, days).map(async ({ from, to }) => {
 			/** @type {any[]} */
@@ -49,10 +52,12 @@ export async function fetchWindowed(get, address, kind, { now, days }) {
 				cursor = res?.meta?.next_cursor;
 				if (!cursor) break;
 			}
+			// Rows come newest first: a cursor left over means the oldest rows of this window were not read
+			if (cursor) truncated.push({ from, to });
 			return rows;
 		})
 	);
-	return { rows: perWindow.flat(), requests };
+	return { rows: perWindow.flat(), requests, truncated: truncated.sort((a, b) => b.to - a.to) };
 }
 
 /**

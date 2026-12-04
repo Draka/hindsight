@@ -13,7 +13,8 @@ export class CgError extends Error {
 
 /**
  * @param {{ key: string, fetchFn?: typeof fetch, limiter?: ReturnType<typeof createLimiter>, cache?: ReturnType<typeof createCache>, sleep?: (ms: number) => Promise<void>, retries?: number }} opts
- * @returns {Get & { stats: { network: number } }} `stats.network` counts the HTTP requests actually sent (cache hits are free)
+ * @returns {Get & { stats: { network: number }, readonly pending: number }} `stats.network` counts the HTTP requests actually sent (cache hits are free);
+ *   `pending` is the number of calls waiting in the queue or in flight
  */
 export function createGet({ key, fetchFn = fetch, limiter = createLimiter(), cache = createCache(), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), retries = 3 }) {
 	const stats = { network: 0 };
@@ -38,7 +39,7 @@ export function createGet({ key, fetchFn = fetch, limiter = createLimiter(), cac
 			}
 		});
 	};
-	return Object.assign(get, { stats });
+	return /** @type {Get & { stats: { network: number }, readonly pending: number }} */ (Object.defineProperties(Object.assign(get, { stats }), { pending: { get: () => limiter.pending, enumerable: true } }));
 }
 
 /**
