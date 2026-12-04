@@ -1,5 +1,5 @@
 // buildJournal: pure function from raw API data to the Journal. No network, no clock (`now` is an input).
-import { DAY, DEFAULT_DAYS, DUST_FRACTION, TRANSFER_COVER } from './constants.js';
+import { DAY, DEFAULT_DAYS, MAX_DAYS, TRANSFER_COVER } from './constants.js';
 import { afterSell, validateSeries } from './after.js';
 import { poolAge, tokenAge, volumeShare } from './context.js';
 import { normalizeTrades } from './legs.js';
@@ -111,12 +111,14 @@ export function buildJournal(input) {
 		return out;
 	};
 
+	// Pool and token context needs stage 2's data: in stage 1 it stays null (the UI waits), it is never computed as "unknown"
+	const hasContext = input.tokens != null || input.pools != null;
 	for (const p of positions) {
-		if (p.quality === 'partial') continue;
-		const tAge = tokenInfo || input.pools ? tokenAge(
+		if (p.quality === 'partial' || !hasContext) continue;
+		const tAge = tokenAge(
 			{ tradedPools: [...(tradedPools.get(p.mint) ?? [])], topPools: tokenInfo[p.mint]?.topPools ?? [], completedAt: tokenInfo[p.mint]?.completedAt ?? null },
 			pools, p.firstBuyTime ?? p.firstTime, dexOf
-		) : null;
+		);
 		const firstBuy = p.firstBuyId ? legs.find((l) => l.id === p.firstBuyId) : undefined;
 		const pool = p.pool ? pools[p.pool] : undefined;
 		const series = candles && p.pool ? candles[seriesKey(p.pool, p.mint)] : undefined;
@@ -139,17 +141,24 @@ export function buildJournal(input) {
 	/** @type {Map<string, import('#lib/types.js').Position>} */
 	const posOfSell = new Map();
 	for (const p of positions) for (const id of p.sellIds) if (!posOfSell.has(id) || p.quality !== 'partial') posOfSell.set(id, p);
+	const failedMints = new Set(input.candleFailures ?? []);
 	/** @type {import('#lib/types.js').SellRecord[]} */
 	const sells = [];
 	for (const l of trading) {
 		if (l.side !== 'sell') continue;
 		const pos = posOfSell.get(l.id) ?? null;
 		const pending = { price: null, changePct: null, atTime: null, staleSeconds: null, pool: null, fallback: false, reason: 'pending' };
+		/** @type {any} */
 		const after = candles ? afterSell(l, seriesFor(l.mint, l.pool), now) : { h24: pending, d7: pending };
+		// A missing price after a failed candle request is "unavailable", not "no data for this pool"
+		if (failedMints.has(l.mint)) for (const h of /** @type {const} */ (['h24', 'd7'])) if (after[h].changePct === null && after[h].reason !== 'in_future') after[h] = { ...after[h], reason: 'fetch_failed' };
 		const nm = meta(l.mint);
+		// A sell that also opened a partial row counts only its covered part for the position
+		const split = pos?.split?.id === l.id ? pos.split : null;
 		sells.push({
 			id: l.id, positionId: pos?.id ?? null, tx: l.tx, time: l.time, mint: l.mint, symbol: nm.symbol, amount: l.amount, usd: l.usd, price: l.price,
-			pool: l.pool, dex: l.dex, after: /** @type {any} */ (after)
+			countedAmount: split ? split.amount : l.amount, countedUsd: split ? split.usd : l.usd,
+			pool: l.pool, dex: l.dex, after
 		});
 	}
 	sells.sort((a, b) => a.time - b.time || a.id.localeCompare(b.id));
@@ -183,6 +192,7 @@ export function buildJournal(input) {
 		worstUsd: closed.length ? round(Math.min(...closed.map((p) => p.realized))) : null,
 		trades: legStats.txs,
 		legs: legStats.legs,
+		cashOnlySwaps: legStats.cashOnly,
 		tradeRows: legStats.rows - legStats.duplicates,
 		medianHoldSeconds: closed.length ? Math.round(/** @type {number} */ (median(closed.map((p) => p.holdSeconds ?? 0)))) : null
 	};
@@ -225,8 +235,8 @@ export function buildJournal(input) {
 function buildNotes({ input, legStats, hops, positions, window, reconciliation, transfers, sells, candles, summary }) {
 	/** @type {import('#lib/types.js').Note[]} */
 	const notes = [];
-	/** @param {string} code @param {'info'|'warn'} severity @param {string} text @param {number} [n] */
-	const add = (code, severity, text, n) => notes.push(n === undefined ? { code, severity, text } : { code, severity, text, n });
+	/** @param {string} code @param {'info'|'warn'} severity @param {string} text @param {number} [n] @param {Record<string, number>} [params] */
+	const add = (code, severity, text, n, params) => notes.push({ code, severity, text, ...(n === undefined ? {} : { n }), ...(params ? { params } : {}) });
 	add('pnl_all_time', 'info', "CoinGecko's /pnl is all-time and uses average cost; the reconciliation compares it with an average-cost replica of the same legs.");
 	add('liquidity_current', 'info', 'Liquidity is the pool reserve now, not at the time of the buy. There is no historical liquidity.');
 	if (legStats.anomalous) add('anomalous_dropped', 'info', 'Trades CoinGecko flags as anomalous were left out.', legStats.anomalous);
@@ -239,13 +249,21 @@ function buildNotes({ input, legStats, hops, positions, window, reconciliation, 
 	if (input.pnl === null) add('pnl_unavailable', 'warn', 'The /pnl data was not loaded: no reconciliation.');
 	if (input.transfers == null && (input.stage ?? (candles ? 2 : 1)) === 2) add('transfers_unavailable', 'warn', 'Transfers were not loaded: partial rows cannot be explained by tokens received outside trades.');
 	else if (transfers && transfers.stats.unresolved) add('transfers_unresolved', 'info', 'Some transfers had no amount and were read from the raw amount.', transfers.stats.unresolved);
-	if (window.startsInsideWindow) add('history_inside_window', 'info', 'The wallet has no trades before this date, so there is no older history to show.');
+	if (window.startsInsideWindow) {
+		// "Nothing older" is only known on the longest window or when CoinGecko's all-time counts equal ours; otherwise it is
+		// just a quiet start of this window
+		if (window.days >= MAX_DAYS || reconciliation.accuracy.complete) add('history_inside_window', 'info', 'The wallet has no trades before this date, so there is no older history to show.');
+		else add('quiet_window_start', 'info', 'No trades in the first days of this window. Older trades may exist before it.', Math.floor((/** @type {number} */ (window.firstTradeTime) - window.from) / DAY));
+	}
+	for (const w of input.truncated ?? []) add('trades_truncated', 'warn', 'This window has more trades than can be read; its oldest trades are left out.', undefined, { from: w.from, to: w.to });
 	const placeholder = positions.filter((/** @type {any} */ p) => p.context?.tokenAge?.olderThanMay2026).length;
 	if (placeholder) add('age_placeholder', 'info', 'Pools indexed on 2026-05-01 only tell us "older than May 2026".', placeholder);
 	const unknownAge = positions.filter((/** @type {any} */ p) => p.context && p.context.tokenAge.bucket === 'unknown').length;
 	if (unknownAge) add('age_unknown', 'info', 'Token age could not be established for these positions (no pool data, or a graduated token whose bonding curve was not traded).', unknownAge);
 	if (candles) {
-		const noAfter = sells.filter((/** @type {any} */ s) => s.after.h24.reason !== null && s.after.h24.reason !== 'in_future').length;
+		const failed = sells.filter((/** @type {any} */ s) => s.after.h24.reason === 'fetch_failed').length;
+		if (failed) add('after_fetch_failed', 'warn', 'The price after these sells is unavailable: the candle requests failed. They are left out of the after-sell figures.', failed);
+		const noAfter = sells.filter((/** @type {any} */ s) => s.after.h24.reason !== null && s.after.h24.reason !== 'in_future' && s.after.h24.reason !== 'fetch_failed').length;
 		if (noAfter) add('after_missing', 'info', 'No price after the sell could be found for these sells (no candles for that pool).', noAfter);
 		const future = sells.filter((/** @type {any} */ s) => s.after.d7.reason === 'in_future').length;
 		if (future) add('after_pending_7d', 'info', 'The 7-day price is not known yet for these recent sells.', future);

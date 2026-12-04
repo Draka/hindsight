@@ -115,7 +115,7 @@ export function reconcile({ legs, pnlStats, transfers, positions, hops }) {
 	rows.sort((a, b) => Math.abs(b.cg?.realized ?? b.ours.realized) - Math.abs(a.cg?.realized ?? a.ours.realized));
 
 	const REASON_OF = /** @type {const} */ ({ received_outside_trades: 'outside_transfer', opened_before_window: 'pre_window', unknown_origin: 'unknown' });
-	const zero = () => ({ within_tolerance: 0, outside_transfer: 0, pre_window: 0, method: 0, unknown: 0 });
+	const zero = () => ({ within_tolerance: 0, outside_transfer: 0, pre_window: 0, method: 0, unknown: 0, not_in_coingecko: 0 });
 	/** CoinGecko vs our average-cost replica, by reason @type {Record<string, number>} */
 	const replicaReasons = zero();
 	/** CoinGecko vs the journal's number (complete positions only), by reason @type {Record<string, number>} */
@@ -139,11 +139,10 @@ export function reconcile({ legs, pnlStats, transfers, positions, hops }) {
 		journalSum += j;
 		// Part 1: CoinGecko vs replica
 		const part1 = cgR - r.ours.realized;
-		const key1 = !r.cg ? null : r.status === 'match' ? 'within_tolerance' : (r.reason ?? 'unknown');
-		if (key1) {
-			replicaReasons[key1] += part1;
-			journalReasons[key1] += part1;
-		}
+		// A token we traded that CoinGecko's /pnl does not list is a reason of its own, so the parts still add up to the total
+		const key1 = !r.cg ? 'not_in_coingecko' : r.status === 'match' ? 'within_tolerance' : (r.reason ?? 'unknown');
+		replicaReasons[key1] += part1;
+		journalReasons[key1] += part1;
 		// Part 2: replica vs journal
 		const gap = r.ours.realized - j;
 		let key2;
@@ -160,12 +159,15 @@ export function reconcile({ legs, pnlStats, transfers, positions, hops }) {
 		journalReasons[key2] += gap;
 		r.journalReason = Math.abs(gap) > Math.max(MATCH_ABS_USD, MATCH_REL * Math.abs(j)) ? /** @type {import('#lib/types.js').ReconRow['journalReason']} */ (key2) : null;
 	}
-	for (const k of Object.keys(replicaReasons)) {
-		replicaReasons[k] = round(replicaReasons[k]);
-		journalReasons[k] = round(journalReasons[k]);
+	// A gap is the difference of the two figures as printed (to the cent), so "−$206.73 vs −$299.55" reads as $92.82 and never
+	// $92.83. Each part rounded on its own could leave a stray cent: the rounding line takes whatever makes the parts equal it.
+	const gapOf = (/** @type {number} */ a, /** @type {number} */ b) => round(round(a) - round(b));
+	for (const [parts, total] of /** @type {const} */ ([[replicaReasons, gapOf(cgSum, replicaSum)], [journalReasons, gapOf(cgSum, journalSum)]])) {
+		for (const k of Object.keys(parts)) parts[k] = round(parts[k]);
+		parts.within_tolerance = round(total - sum(Object.entries(parts).filter(([k]) => k !== 'within_tolerance').map(([, v]) => v)));
 	}
 	const journalGap = {
-		total: round(replicaSum - journalSum),
+		total: gapOf(replicaSum, journalSum),
 		incompleteRows: round(incompleteRows),
 		routeHops: round(routeHops),
 		cycleMethod: round(cycleMethod)
@@ -176,12 +178,14 @@ export function reconcile({ legs, pnlStats, transfers, positions, hops }) {
 		method: 'average_cost_all_time',
 		cashRows,
 		rows,
+		/** false when /pnl did not load: there is nothing to compare, and the CoinGecko figures below are not CoinGecko's */
+		available: pnlStats !== null,
 		wallet: {
-			cgRealizedUsd: round(cgSum),
+			cgRealizedUsd: pnlStats === null ? null : round(cgSum),
 			replicaRealizedUsd: round(replicaSum),
 			journalRealizedUsd: round(journalSum),
-			cgVsReplica: { total: round(cgSum - replicaSum), byReason: replicaReasons },
-			cgVsJournal: { total: round(cgSum - journalSum), byReason: journalReasons },
+			cgVsReplica: { total: gapOf(cgSum, replicaSum), byReason: replicaReasons },
+			cgVsJournal: { total: gapOf(cgSum, journalSum), byReason: journalReasons },
 			journalGap
 		},
 		accuracy: {

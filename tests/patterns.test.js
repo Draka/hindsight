@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as K from '../src/lib/journal/constants.js';
-import { agePattern, concentrationPattern, detectPatterns, holdPattern, patternPositions, pickHeadline, rankPatterns, sellsEarlyPattern, sizePattern, streakPattern } from '../src/lib/journal/patterns.js';
+import { agePattern, concentrationPattern, detectPatterns, holdPattern, patternPositions, pickHeadline, rankPatterns, sellsEarlyPattern, separated, sizePattern, streakPattern, wilson } from '../src/lib/journal/patterns.js';
 import { position, T0 } from './helpers/make.js';
 
 /** @param {string} bucket */
@@ -33,12 +33,12 @@ test('age pattern: null under the minimum, then names the weakest bucket', () =>
 });
 
 test('age pattern: with too few token ages (graduated pump.fun tokens) it falls back to the pool age and says so', () => {
-	const ps = [...many(8, () => p(-10, undefined, { context: ctx('unknown', 'lt1h') })), ...many(4, () => p(10, undefined, { context: ctx('unknown', 'h1to24') }))];
+	const ps = [...many(8, () => p(-10, undefined, { context: ctx('unknown', 'lt1h') })), ...many(5, () => p(10, undefined, { context: ctx('unknown', 'h1to24') }))];
 	const r = agePattern(ps);
 	assert.ok(r);
 	assert.equal(r.claim.basis, 'pool_age');
 	assert.equal(r.claim.focus, 'lt1h');
-	const known = [...many(8, () => p(-10, 'lt1h')), ...many(4, () => p(10, 'h1to24'))];
+	const known = [...many(8, () => p(-10, 'lt1h')), ...many(5, () => p(10, 'h1to24'))];
 	assert.equal(agePattern(known)?.claim.basis, 'token_age');
 });
 
@@ -145,7 +145,7 @@ test('hold time: best and worst bucket by win rate, needs two buckets with enoug
 });
 
 test('size: thirds by cost, win rate gap between smallest and largest', () => {
-	const ps = [...many(4, (_, i) => p(10, undefined, { cost: 10 + i })), ...many(4, (_, i) => p(i < 2 ? 5 : -5, undefined, { cost: 100 + i })), ...many(4, (_, i) => p(-10, undefined, { cost: 1000 + i }))];
+	const ps = [...many(5, (_, i) => p(10, undefined, { cost: 10 + i })), ...many(5, (_, i) => p(i < 2 ? 5 : -5, undefined, { cost: 100 + i })), ...many(5, (_, i) => p(-10, undefined, { cost: 1000 + i }))];
 	const r = sizePattern(ps);
 	assert.ok(r);
 	assert.equal(r.claim.groups.length, 3);
@@ -156,19 +156,59 @@ test('size: thirds by cost, win rate gap between smallest and largest', () => {
 	assert.equal(sizePattern(ps.slice(0, K.MIN_SIZE_N - 1)), null);
 });
 
-test('ranking: strength, then n, then the fixed order; the headline needs a minimum strength', () => {
+test('ranking: dollar impact among the strong patterns; weak ones last by strength', () => {
 	/** @type {any[]} */
-	const mk = [{ id: 'size', strength: 0.3, n: 20 }, { id: 'streak', strength: 0.3, n: 30 }, { id: 'age_at_buy', strength: 0.5, n: 10 }, { id: 'hold_time', strength: 0.3, n: 30 }];
-	const ranked = rankPatterns(mk);
-	assert.deepEqual(ranked.map((x) => x.id), ['age_at_buy', 'streak', 'hold_time', 'size']);
-	assert.deepEqual(pickHeadline(ranked, 20), { patternId: 'age_at_buy', reason: null, minStrength: K.HEADLINE_MIN_STRENGTH });
+	const mk = [
+		{ id: 'size', strength: 0.3, n: 20, weak: false, impactUsd: -50 },
+		{ id: 'streak', strength: 0.6, n: 30, weak: true, impactUsd: -900 },
+		{ id: 'age_at_buy', strength: 0.5, n: 10, weak: false, impactUsd: -400 },
+		{ id: 'concentration', strength: 0.7, n: 30, weak: false, impactUsd: 600 },
+		{ id: 'hold_time', strength: 0.1, n: 30, weak: true, impactUsd: -10 }
+	];
+	assert.deepEqual(rankPatterns(mk, 100).map((x) => x.id), ['concentration', 'age_at_buy', 'size', 'streak', 'hold_time']);
+	// A wallet that lost money leads with its losing habit, even when a gain story is larger
+	const losing = rankPatterns(mk, -300);
+	assert.deepEqual(losing.map((x) => x.id), ['age_at_buy', 'size', 'concentration', 'streak', 'hold_time']);
+	assert.deepEqual(pickHeadline(losing, 20), { patternId: 'age_at_buy', reason: null, minStrength: K.HEADLINE_MIN_STRENGTH });
 });
 
 test('headline: "no strong pattern", "too few positions" and "no pattern" are distinct outcomes', () => {
-	assert.equal(pickHeadline([/** @type {any} */ ({ id: 'size', strength: K.HEADLINE_MIN_STRENGTH - 0.01, n: 30 })], 30).reason, 'no_strong_pattern');
-	assert.equal(pickHeadline([/** @type {any} */ ({ id: 'size', strength: 0.9, n: 30 })], K.MIN_POSITIONS_FOR_PATTERNS - 1).reason, 'too_few_positions');
+	assert.equal(pickHeadline([/** @type {any} */ ({ id: 'size', strength: K.HEADLINE_MIN_STRENGTH - 0.01, n: 30, weak: true })], 30).reason, 'no_strong_pattern');
+	assert.equal(pickHeadline([/** @type {any} */ ({ id: 'size', strength: 0.9, n: 30, weak: false })], K.MIN_POSITIONS_FOR_PATTERNS - 1).reason, 'too_few_positions');
 	assert.equal(pickHeadline([], 30).reason, 'no_pattern_with_enough_evidence');
-	assert.equal(pickHeadline([/** @type {any} */ ({ id: 'size', strength: K.HEADLINE_MIN_STRENGTH, n: 30 })], 30).patternId, 'size');
+	assert.equal(pickHeadline([/** @type {any} */ ({ id: 'size', strength: K.HEADLINE_MIN_STRENGTH, n: 30, weak: false })], 30).patternId, 'size');
+	// A split whose groups are not separated is a weak signal even when its strength passes
+	assert.equal(pickHeadline([/** @type {any} */ ({ id: 'streak', strength: 0.5, n: 30, weak: true })], 30).reason, 'no_strong_pattern');
+});
+
+test('wilson interval and the separation test: 1 of 7 against 6 of 42 is not a habit; 2 of 20 against 30 of 40 is', () => {
+	const [lo, hi] = wilson(1, 7);
+	assert.ok(lo > 0.02 && lo < 0.03 && hi > 0.51 && hi < 0.52, `${lo} ${hi}`);
+	assert.equal(separated({ k: 1, n: 7 }, { k: 6, n: 42 }), false);
+	assert.equal(separated({ k: 2, n: 21 }, { k: 6, n: 27 }), false);
+	assert.equal(separated({ k: 1, n: 7 }, { k: 11, n: 19 }), false);
+	assert.equal(separated({ k: 2, n: 20 }, { k: 30, n: 40 }), true);
+});
+
+test('streak: a 1-of-7 group is below the 5-per-group minimum or flagged weak, never a strong claim', () => {
+	// 50 positions: after a win 1 of 7 won, after a loss 6 of 42 (the mixed wallet's shape). Not a habit.
+	const wins = new Set([1, 2, 8, 15, 22, 29, 36]);
+	const ps = many(50, (_, i) => p(wins.has(i) ? 10 : -10, undefined, { closeTime: T0 + i * 100 }));
+	const r = streakPattern(ps);
+	assert.ok(r);
+	assert.deepEqual(r.groups.map((g) => [g.k, g.n]), [[1, 7], [6, 42]]);
+	assert.equal(r.weak, true);
+});
+
+test('sells-early: a sell that also opened a partial row counts only its covered part in the dollar figure', () => {
+	const ps = many(10, (_, i) => p(1, undefined, { id: `pos${i}` }));
+	const sells = many(10, (_, i) => sellRec(i, 0.1));
+	sells[0].countedAmount = 10; // 90 of its 100 tokens belong to a partial row
+	const r = sellsEarlyPattern(sells, ps);
+	assert.ok(r);
+	const full = sellsEarlyPattern(sells.map((s) => ({ ...s, countedAmount: s.amount })), ps);
+	assert.ok(full);
+	assert.ok(r.claim.h24.deltaUsd < full.claim.h24.deltaUsd);
 });
 
 test('detectPatterns on nothing returns an empty ranked list and no headline', () => {

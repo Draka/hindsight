@@ -95,6 +95,8 @@
  * @property {string | null} firstBuyId @property {number | null} firstBuyUsd @property {string | null} pool @property {string | null} dex
  * @property {string[]} buyIds @property {string[]} sellIds @property {string[]} txs
  * @property {number | null} medianSellPrice
+ * @property {{ id: string, side: 'buy' | 'sell', time: number, tx: string, amount: number, usd: number }[]} legs every swap of the position, full size
+ * @property {{ id: string, amount: number, usd: number, partialRow: boolean } | null} split a sell shared with another row (or with written-off dust): the part this row counts
  * @property {number | null} [markPrice] current price of an open position
  * @property {number | null} [unrealizedUsd] open positions: value now minus cost of what is held (current price)
  * @property {PositionContext | null} context
@@ -106,13 +108,15 @@
  * @property {number | null} atTime close time of the candle used
  * @property {number | null} staleSeconds how far before the target that close is (carried forward over hours without swaps)
  * @property {string | null} pool pool whose candles were used @property {boolean} fallback the token's top pool was used instead of the traded one
- * @property {string | null} reason null when there is a price; else in_future, pending, no_candles, pool_candles_ended, candles_start_after_target
+ * @property {string | null} reason null when there is a price; else in_future, pending, no_candles, pool_candles_ended, candles_start_after_target, fetch_failed (the candle request failed: the price is unavailable, not absent)
  */
 
 /**
  * @typedef {object} SellRecord
  * @property {string} id leg id @property {string | null} positionId @property {string} tx @property {number} time @property {string} mint @property {string | null} symbol
  * @property {number} amount @property {number} usd @property {number} price @property {string | null} pool @property {string | null} dex
+ * @property {number} countedAmount the part of `amount` that belongs to the position (less than `amount` when the sell also opened a partial row)
+ * @property {number} countedUsd the same part in USD
  * @property {{ h24: AfterPrice, d7: AfterPrice }} after
  */
 
@@ -124,6 +128,10 @@
  * @property {number} n
  * @property {number} strength 0..1: effect x n / (n + 10)
  * @property {number} effect 0..1
+ * @property {boolean} weak below the headline bar, or the two groups' 95 % Wilson intervals overlap: shown as a weak signal, never as an exhibit
+ * @property {'low_strength' | 'not_separated' | null} weakReason
+ * @property {number} impactUsd signed dollars of the group the claim is about, from the trader's side (a cost is negative); ranks the headline
+ * @property {{ label: string, k: number, n: number }[]} groups raw counts of the compared groups ("2 of 9" against "7 of 42")
  * @property {string} method one-line description for the footnote
  */
 
@@ -155,11 +163,12 @@
  * @property {'average_cost_all_time'} method
  * @property {{ mint: string, symbol: string | null, realized: number }[]} cashRows SOL, USDC, USDT rows of /pnl (not compared)
  * @property {ReconRow[]} rows
+ * @property {boolean} available /pnl loaded; when false nothing is compared
  * @property {object} wallet
- * @property {number} wallet.cgRealizedUsd sum of CoinGecko's token rows, cash excluded
+ * @property {number | null} wallet.cgRealizedUsd sum of CoinGecko's token rows, cash excluded (null when /pnl did not load)
  * @property {number} wallet.replicaRealizedUsd our average-cost replica over all legs
  * @property {number} wallet.journalRealizedUsd complete positions only
- * @property {{ total: number, byReason: Record<string, number> }} wallet.cgVsReplica cg - replica, split by reason (within_tolerance, outside_transfer, pre_window, method, unknown); the parts add up to total
+ * @property {{ total: number, byReason: Record<string, number> }} wallet.cgVsReplica cg - replica, split by reason (within_tolerance, outside_transfer, pre_window, method, unknown, not_in_coingecko); the parts add up to total
  * @property {{ total: number, byReason: Record<string, number> }} wallet.cgVsJournal cg - journal (the number the UI shows), split by reason; the parts add up to total
  * @property {{ total: number, incompleteRows: number, routeHops: number, cycleMethod: number }} wallet.journalGap replica - journal, split
  * @property {object} accuracy
@@ -170,6 +179,7 @@
 /**
  * @typedef {object} Note
  * @property {string} code @property {'info' | 'warn'} severity @property {string} text @property {number} [n]
+ * @property {Record<string, number>} [params] values the message needs (the dates of a window)
  */
 
 /**
@@ -185,6 +195,8 @@
  * @property {Record<string, PoolInfo> | null} [pools]
  * @property {Record<string, TokenInfo> | null} [tokens]
  * @property {Record<string, number[][]> | null} [candles] hourly candles asc `[ts, o, h, l, c, volumeUsd]`, key `${pool}|${mint}`, token side; null = not loaded (stage 1)
+ * @property {string[]} [candleFailures] mints whose candle request failed (prices after their sells are unavailable, not absent)
+ * @property {{ from: number, to: number }[]} [truncated] trade windows cut at the page cap (their oldest rows are missing)
  */
 
 /**

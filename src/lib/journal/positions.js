@@ -73,16 +73,22 @@ export function buildPositions(legs, opts = {}) {
 			const surplus = l.amount - covered;
 			addSell(c, l, covered, l.usd * (covered / l.amount));
 			if (c.held <= DUST_FRACTION * c.amountBought) {
-				// Closed. What is left (dust) is written off; a bigger excess is a partial row of its own
-				const dust = c.held;
-				c.dust = dust;
+				// Closed. What is left (dust) is written off and its cost charged to the result; a bigger excess is a partial row of its own
+				c.dust = c.held;
+				c.soldCost += c.heldCost;
 				c.held = 0;
+				c.heldCost = 0;
 				c.closeTime = l.time;
+				const split = surplus > DUST_FRACTION * c.amountBought;
+				// The sell sold more than the position held: only the covered part belongs to it. The rest is a partial row of its
+				// own (`partialRow`), or dust too small to count
+				if (surplus > 0) c.split = { id: l.id, amount: covered, usd: l.usd * (covered / l.amount), partialRow: split };
 				out.push(finish(c));
 				cur = null;
-				if (surplus > DUST_FRACTION * c.amountBought) {
+				if (split) {
 					orphan = newCycle(`${mint}:${n++}`, mint, meta, l);
 					addSurplusSell(orphan, l, surplus, l.usd * (surplus / l.amount));
+					orphan.split = { id: l.id, amount: surplus, usd: l.usd * (surplus / l.amount), partialRow: true };
 				}
 			}
 		}
@@ -100,6 +106,7 @@ export function buildPositions(legs, opts = {}) {
  * @property {number} dust @property {number} surplusAmount @property {number} surplusProceeds
  * @property {import('#lib/types.js').Leg[]} legs @property {number} firstTime @property {number | null} firstBuyTime
  * @property {number | null} closeTime @property {import('#lib/types.js').Leg | null} firstBuy
+ * @property {{ id: string, amount: number, usd: number, partialRow: boolean } | null} split the closing sell, when only part of it belongs here (the rest is a partial row, or dust)
  */
 
 /** @returns {Cycle} @param {string} id @param {string} mint @param {{ symbol: string | null, name: string | null }} meta @param {import('#lib/types.js').Leg} l */
@@ -107,7 +114,7 @@ function newCycle(id, mint, meta, l) {
 	return {
 		id, mint, symbol: meta.symbol, name: meta.name, held: 0, heldCost: 0, amountBought: 0, amountSold: 0, cost: 0, proceeds: 0,
 		soldCost: 0, dust: 0, surplusAmount: 0, surplusProceeds: 0, legs: [], firstTime: l.time, firstBuyTime: null, closeTime: null,
-		firstBuy: null
+		firstBuy: null, split: null
 	};
 }
 
@@ -194,6 +201,10 @@ function finish(c) {
 		buyIds: buys.map((l) => l.id),
 		sellIds: sells.map((l) => l.id),
 		txs: [...new Set(c.legs.map((l) => l.tx))],
+		// Every swap of the position, so one can be checked against Solscan. A sell shared with a partial row keeps its full
+		// size here; `split` says how much of it this position counts.
+		legs: c.legs.map((l) => ({ id: l.id, side: l.side, time: l.time, tx: l.tx, amount: l.amount, usd: l.usd })),
+		split: c.split,
 		medianSellPrice: median(sellPrices),
 		context: null
 	};

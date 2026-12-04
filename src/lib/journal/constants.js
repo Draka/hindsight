@@ -57,7 +57,8 @@ export const TRANSFER_COVER = 0.5;
 
 // Pattern thresholds (minimum evidence). Below them a pattern is null, never a weak claim.
 export const MIN_POSITIONS_FOR_PATTERNS = 8;
-export const MIN_BUCKET_N = 3;
+/** DESIGN.md: no claim from fewer than 5 trades per bucket or group */
+export const MIN_BUCKET_N = 5;
 export const MIN_AGE_N = 10;
 export const MIN_AFTER_SELLS = 8;
 export const MIN_AFTER_7D = 5;
@@ -67,13 +68,21 @@ export const MIN_CONCENTRATION_N = 8;
 export const MIN_CONCENTRATION_WINNERS = 3;
 export const CONCENTRATION_K = 3;
 export const MIN_STREAK_PAIRS = 12;
-export const MIN_STREAK_GROUP = 4;
+export const MIN_STREAK_GROUP = 5;
 export const MIN_HOLD_N = 10;
 export const MIN_SIZE_N = 12;
 /** strength = effect * n / (n + CONFIDENCE_N0) */
 export const CONFIDENCE_N0 = 10;
 /** The headline needs at least this strength; otherwise the journal says "no strong pattern" */
 export const HEADLINE_MIN_STRENGTH = 0.2;
+/** z for the 95 % Wilson interval used to tell a real split from noise */
+export const WILSON_Z = 1.96;
+/** Two rates are told apart only when their Wilson intervals overlap by less than this share of the narrower interval */
+export const SEPARATION_MAX_OVERLAP = 0.25;
+/** When more than this share of the sells lost their price to failed candle requests, the after-sell pattern is withheld */
+export const MAX_FAILED_AFTER_SHARE = 0.25;
+/** Candle series fetched per journal at most (largest sold tokens first), so one bot wallet cannot run for minutes */
+export const MAX_CANDLE_TOKENS = 80;
 
 export const HOLD_BUCKETS = [
 	{ id: 'lt5m', max: 300 },

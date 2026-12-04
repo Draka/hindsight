@@ -97,7 +97,7 @@ for (const name of WALLETS) {
 			const raw = fx.pnl.data.attributes.token_stats.filter((/** @type {any} */ t) => !CASH.has(t.address));
 			assert.equal(r.rows.filter((x) => x.cg).length, raw.length);
 			const cgSum = raw.reduce((/** @type {number} */ s, /** @type {any} */ t) => s + Number(t.realized_pnl_usd), 0);
-			assert.ok(Math.abs(r.wallet.cgRealizedUsd - cgSum) < 0.011);
+			assert.ok(Math.abs(Number(r.wallet.cgRealizedUsd) - cgSum) < 0.011);
 			assert.equal(r.cashRows.length, fx.pnl.data.attributes.token_stats.length - raw.length);
 		});
 
@@ -112,8 +112,8 @@ for (const name of WALLETS) {
 				const parts = Object.values(g.byReason).reduce((a, b) => a + b, 0);
 				assert.ok(Math.abs(parts - g.total) < 0.021, `${key}: ${parts} vs ${g.total}`);
 			}
-			assert.ok(Math.abs(r.wallet.cgRealizedUsd - r.wallet.replicaRealizedUsd - r.wallet.cgVsReplica.total) < 0.011);
-			assert.ok(Math.abs(r.wallet.cgRealizedUsd - r.wallet.journalRealizedUsd - r.wallet.cgVsJournal.total) < 0.011);
+			assert.ok(Math.abs(Number(r.wallet.cgRealizedUsd) - r.wallet.replicaRealizedUsd - r.wallet.cgVsReplica.total) < 0.011);
+			assert.ok(Math.abs(Number(r.wallet.cgRealizedUsd) - r.wallet.journalRealizedUsd - r.wallet.cgVsJournal.total) < 0.011);
 			const gap = r.wallet.journalGap;
 			assert.ok(Math.abs(gap.incompleteRows + gap.routeHops + gap.cycleMethod - gap.total) < 0.021);
 		});
@@ -121,7 +121,8 @@ for (const name of WALLETS) {
 		test('a wallet whose whole history is inside the window agrees with CoinGecko to within a few dollars', () => {
 			if (!j.window.completeHistory && name !== 'mixed' && name !== 'loser') return;
 			const r = j.reconciliation.wallet;
-			assert.ok(Math.abs(r.cgRealizedUsd - r.replicaRealizedUsd) <= Math.max(1, 0.05 * Math.abs(r.cgRealizedUsd)), `${r.cgRealizedUsd} vs ${r.replicaRealizedUsd}`);
+			const cg = Number(r.cgRealizedUsd);
+			assert.ok(Math.abs(cg - r.replicaRealizedUsd) <= Math.max(1, 0.05 * Math.abs(cg)), `${cg} vs ${r.replicaRealizedUsd}`);
 		});
 
 		test('the journal realized number equals the sum of its positions, and partial rows stay out of it', () => {
@@ -159,10 +160,20 @@ for (const name of WALLETS) {
 					}
 				}
 			}
-			for (let i = 1; i < j.patterns.length; i++) assert.ok(j.patterns[i - 1].strength >= j.patterns[i].strength, 'ranked by strength');
+			// Strong patterns first, by dollar impact (a losing wallet leads with a loss); weak ones after, by strength
+			const firstWeak = j.patterns.findIndex((x) => x.weak);
+			if (firstWeak >= 0) assert.ok(j.patterns.slice(firstWeak).every((x) => x.weak), 'weak patterns come last');
+			const strong = j.patterns.filter((x) => !x.weak);
+			const losing = j.summary.realizedUsd < 0;
+			for (let i = 1; i < strong.length; i++) {
+				const a = strong[i - 1], b = strong[i];
+				if (losing && (a.impactUsd < 0) !== (b.impactUsd < 0)) assert.ok(a.impactUsd < 0, 'loss claims first on a losing wallet');
+				else assert.ok(Math.abs(a.impactUsd) >= Math.abs(b.impactUsd), 'ranked by dollar impact');
+			}
+			for (const x of j.patterns) assert.equal(x.weak, x.strength < j.headline.minStrength || x.weakReason === 'not_separated');
 			if (j.headline.patternId) assert.equal(j.headline.patternId, j.patterns[0].id);
 			else assert.ok(j.headline.reason);
-			assert.equal(j.headline.patternId === null || j.patterns[0].strength >= j.headline.minStrength, true);
+			assert.equal(j.headline.patternId === null || !j.patterns[0].weak, true);
 		});
 
 		test('stage 1 (trades, pnl) already has positions and reconciliation; after-sell prices are pending', () => {
@@ -269,7 +280,7 @@ test('winner: one token received outside trades carries most of the CoinGecko pr
 	let last = null;
 	for await (const s of streamJournal(api.get, api.address, { now: api.now })) last = s;
 	const j = /** @type {import('../src/lib/types.js').Journal} */ (last);
-	assert.ok(j.reconciliation.wallet.cgRealizedUsd > 1300);
+	assert.ok(Number(j.reconciliation.wallet.cgRealizedUsd) > 1300);
 	assert.ok(j.summary.realizedUsd < 300, 'the journal does not claim the airdrop sells as skill');
 	assert.ok(j.reconciliation.wallet.cgVsJournal.byReason.outside_transfer > 1000);
 	const vic = j.positions.find((p) => p.symbol === 'VIctory' && p.quality === 'partial');

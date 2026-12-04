@@ -55,8 +55,9 @@ test('stage 1 (candles not loaded): after prices are pending and nothing is clai
 	const j = buildJournal({ address: 'W', now: NOW, trades, pnl: null, transfers: null, candles: null });
 	assert.equal(j.stage, 1);
 	assert.equal(j.sells[0].after.h24.reason, 'pending');
-	assert.equal(j.positions[0].context?.tokenAge.bucket, 'unknown');
-	assert.equal(j.positions[0].context?.volumeShare?.reason, 'no_candles_fetched');
+	// No pool data yet: the context waits for stage 2 instead of claiming "age unknown" for every position
+	assert.equal(j.positions[0].context, null);
+	assert.equal(j.notes.some((n) => n.code === 'age_unknown'), false);
 	assert.equal(j.loaded.candles, false);
 });
 
