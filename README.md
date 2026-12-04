@@ -9,7 +9,7 @@ total against CoinGecko's wallet PnL and explains any gap line by line, so you c
 
 Built for the CoinGecko × Solana **Long Tail** hackathon (Trading).
 
-- **Live demo:** https://<TBD>.vercel.app
+- **Live demo:** https://hindsight-hazel.vercel.app
 - **Example wallet:** open the demo and pick "open a sample journal"
 - **Video (≤ 3 min):** _coming soon_
 

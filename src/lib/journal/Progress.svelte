@@ -9,7 +9,8 @@
 		const t = setInterval(() => (now = Date.now()), 1000);
 		return () => clearInterval(t);
 	});
-	const s = $derived(Math.max(0, Math.round((now - startedAt) / 1000)));
+	// startedAt is 0 until the request starts in the browser; show nothing until then
+	const s = $derived(startedAt ? Math.max(0, Math.round((now - startedAt) / 1000)) : 0);
 </script>
 
 <div role="status" aria-live="polite" aria-busy="true" class="max-w-[640px] border-t-2 border-rule pt-3">

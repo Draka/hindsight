@@ -15,7 +15,7 @@
 
 <svelte:head><title>{m.app_name()}</title></svelte:head>
 
-<main id="main" class="overflow-y-auto px-4 py-12 min-[961px]:px-12">
+<main id="main" class="relative overflow-y-auto px-4 py-12 min-[961px]:px-12">
 	<Empty title={invalid ? m.err_invalid_title() : pattern ? m.err_pattern_title() : m.err_notfound_title()} text={invalid ? m.err_invalid_text() : pattern ? m.err_pattern_text() : m.err_notfound_text()} role="alert">
 		{#if invalid}
 			<div class="w-full max-w-[640px]"><AddressForm initial={bad} paper /></div>

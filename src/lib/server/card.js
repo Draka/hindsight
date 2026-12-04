@@ -31,7 +31,8 @@ const C = { surface: '#ffffff', ink: '#1b1722', muted: '#5f5a69', house: '#2d1a4
 /** @param {string} type @param {Record<string, any>} style @param {any[]} [children] @param {Record<string, any>} [props] */
 const h = (type, style, children = [], props = {}) => ({ type, props: { ...props, style: { display: 'flex', ...style }, children: children.filter((c) => c !== null && c !== false) } });
 /** @param {string} text @param {Record<string, any>} style */
-const t = (text, style) => h('div', { ...style }, [String(text).replace(/\u202f/g, '\u00a0')]);
+// A word joiner after the minus keeps "−$210" on one line: satori may otherwise break between the sign and the figure
+const t = (text, style) => h('div', { ...style }, [String(text).replace(/\u202f/g, '\u00a0').replace(/\u2212(?=[$\d])/g, '\u2212\u2060')]);
 
 /** Splits a phrase's marked text into runs, colouring the figure by tone @param {string} s @param {string} tone */
 function runs(s, tone) {

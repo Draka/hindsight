@@ -40,7 +40,7 @@
 	<meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 
-<main id="main" class="overflow-y-auto">
+<main id="main" class="relative overflow-y-auto">
 	<div class="bg-house pb-[72px] text-on-house min-[961px]:pb-[168px]">
 		<div class="mx-auto max-w-[1200px] px-4 pt-8 min-[961px]:px-8 min-[961px]:pt-16">
 			<div class="max-w-[760px]">
