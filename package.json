@@ -2,6 +2,9 @@
 	"name": "hindsight",
 	"version": "0.1.0",
 	"private": true,
+	"engines": {
+		"node": "22.x"
+	},
 	"type": "module",
 	"imports": {
 		"#lib/*": "./src/lib/*"

@@ -10,3 +10,5 @@ src/lib/paraglide/
 project.inlang/cache/
 tests/screenshots/
 tests/.chrome-profile/
+key.txt
+helius.txt
