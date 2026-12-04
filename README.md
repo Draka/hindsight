@@ -11,7 +11,7 @@ Built for the CoinGecko × Solana **Long Tail** hackathon (Trading).
 
 - **Live demo:** https://hindsight-hazel.vercel.app
 - **Example wallet:** open the demo and pick "open a sample journal"
-- **Video (≤ 3 min):** _coming soon_
+- **Video (≤ 3 min):** https://youtu.be/NVfWj_22ReA
 
 ![The journal: one finding, its chart and the numbers on the side](docs/journal.png)
 
