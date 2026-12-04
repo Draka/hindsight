@@ -19,17 +19,32 @@ export const EVIDENCE_UNIT = /** @type {Record<string, 'positions' | 'sells' | '
 export const isPatternId = (id) => /** @type {readonly string[]} */ (PATTERN_IDS).includes(id);
 
 /**
- * The patterns as numbered exhibits, strongest first. Exhibit 1 is the headline when there is one.
+ * The patterns that pass the bar, as numbered exhibits in the engine's order (dollar impact). Exhibit 1 is the headline.
+ * Weak patterns are never exhibits: see weakSignals.
  * @param {import('#lib/types.js').Journal} j
  */
 export function exhibits(j) {
-	return j.patterns.map((pattern, i) => ({
-		number: i + 1,
-		id: pattern.id,
-		pattern,
-		isHeadline: j.headline.patternId === pattern.id,
-		unit: EVIDENCE_UNIT[pattern.id]
-	}));
+	return j.patterns
+		.filter((p) => !p.weak)
+		.map((pattern, i) => ({
+			number: i + 1,
+			id: pattern.id,
+			pattern,
+			isHeadline: j.headline.patternId === pattern.id,
+			unit: EVIDENCE_UNIT[pattern.id]
+		}));
+}
+
+/** Patterns below the bar (low strength, or groups the data cannot tell apart): listed quietly with their raw counts
+ * @param {import('#lib/types.js').Journal} j */
+export const weakSignals = (j) => j.patterns.filter((p) => p.weak);
+
+/** Exhibit-like descriptor of any pattern, weak or not, for the pattern page @param {import('#lib/types.js').Journal} j @param {string} id */
+export function findingOf(j, id) {
+	const ex = exhibits(j).find((e) => e.id === id);
+	if (ex) return ex;
+	const pattern = j.patterns.find((p) => p.id === id);
+	return pattern ? { number: 0, id: pattern.id, pattern, isHeadline: false, unit: EVIDENCE_UNIT[pattern.id] } : null;
 }
 
 /** Patterns that did not get enough evidence: listed quietly, never as claims @param {import('#lib/types.js').Journal} j */
@@ -48,7 +63,20 @@ export function headlineState(j) {
 	if (ex) return { kind: 'pattern', exhibit: ex };
 	const have = usablePositions(j);
 	const reason = j.headline.reason ?? (have < MIN_POSITIONS_FOR_PATTERNS ? 'too_few_positions' : 'no_strong_pattern');
-	return { kind: 'none', reason, have, need: MIN_POSITIONS_FOR_PATTERNS, weak: j.patterns.length };
+	return { kind: 'none', reason, have, need: MIN_POSITIONS_FOR_PATTERNS, weak: weakSignals(j).length };
+}
+
+/**
+ * Which "worth more / less" sentence is true for a dollar figure: the sign of the figure decides, never the direction of the
+ * counts. `against` says the dollars point the other way from the counts (one large sell can outweigh many small ones).
+ * @param {number} deltaUsd what was sold, worth this much more (+) or less (−) after the horizon
+ * @param {'sold_early' | 'sold_well' | 'even'} variant
+ */
+export function moneySide(deltaUsd, variant) {
+	const usd = Math.abs(deltaUsd);
+	const dir = /** @type {'more' | 'less' | 'zero'} */ (usd < 0.5 ? 'zero' : deltaUsd > 0 ? 'more' : 'less');
+	const against = (variant === 'sold_early' && dir === 'less') || (variant === 'sold_well' && dir === 'more');
+	return { usd, dir, against };
 }
 
 /** Which way a signed figure points, for the colour class (colour follows the sign, never the judgement) @param {number} x */
@@ -88,13 +116,14 @@ export function describe(p) {
 				lower24: /** @type {number} */ (c.h24.lower),
 				median24: /** @type {number} */ (c.h24.medianChangePct),
 				deltaUsd24: /** @type {number} */ (c.h24.deltaUsd),
-				d7: d7 ? { n: /** @type {number} */ (d7.n), higher: /** @type {number} */ (d7.higher), lower: /** @type {number} */ (d7.lower), median: /** @type {number} */ (d7.medianChangePct), deltaUsd: /** @type {number} */ (d7.deltaUsd) } : null
+				money24: moneySide(c.h24.deltaUsd, c.direction),
+				d7: d7 ? { n: /** @type {number} */ (d7.n), higher: /** @type {number} */ (d7.higher), lower: /** @type {number} */ (d7.lower), median: /** @type {number} */ (d7.medianChangePct), deltaUsd: /** @type {number} */ (d7.deltaUsd), money: moneySide(d7.deltaUsd, c.direction) } : null
 			};
 		}
 		case 'concentration':
 			return {
 				id: p.id,
-				variant: /** @type {'concentrated'} */ ('concentrated'),
+				variant: /** @type {'rest_lost' | 'top_gained'} */ (c.framing ?? (c.rest.realized < 0 ? 'rest_lost' : 'top_gained')),
 				k: /** @type {number} */ (c.k),
 				share: /** @type {number} */ (c.share),
 				topGainUsd: /** @type {number} */ (c.topGainUsd),
@@ -151,21 +180,21 @@ export function counterEvidence(p, j) {
 			out.push({ key: 'age_focus_won', won: c.focusStats.won, n: c.focusStats.n });
 			const inFocus = p.evidence.map((id) => byId.get(id)).filter((x) => x && bucketOf(x, c.basis) === c.focus);
 			const best = inFocus.sort((a, b) => /** @type {any} */ (b).realized - /** @type {any} */ (a).realized)[0];
-			if (best) out.push({ key: 'age_best', symbol: best.symbol, realized: best.realized });
+			if (best) out.push({ key: 'age_best', token: best, realized: best.realized });
 			if (c.unknownExcluded > 0) out.push({ key: 'age_unknown', n: c.unknownExcluded });
 			break;
 		}
 		case 'sells_early': {
-			const withPrice = sellsWithPrice(j, p, 'd7').length >= 5 ? 'd7' : 'h24';
-			const rows = sellsWithPrice(j, p, withPrice);
+			// Same horizon as the claim (24 h) and the same sells (the evidence), so every count here matches the title and the figure
+			const rows = sellsWithPrice(j, p, 'h24');
 			const early = c.direction !== 'sold_well';
-			const against = rows.filter((s) => (early ? s.after[withPrice].changePct < 0 : s.after[withPrice].changePct > 0));
-			out.push({ key: 'sells_other_way', horizon: withPrice, count: against.length, of: rows.length, early });
-			const sorted = [...rows].sort((a, b) => a.after[withPrice].changePct - b.after[withPrice].changePct);
+			const against = rows.filter((s) => (early ? s.after.h24.changePct < 0 : s.after.h24.changePct > 0));
+			out.push({ key: 'sells_other_way', horizon: 'h24', count: against.length, of: rows.length, early });
+			const sorted = [...rows].sort((a, b) => a.after.h24.changePct - b.after.h24.changePct);
 			const pick = early ? sorted[0] : sorted[sorted.length - 1];
-			if (pick) out.push({ key: 'sells_best_exit', early, symbol: pick.symbol, changePct: pick.after[withPrice].changePct, horizon: withPrice });
-			const total = j.sells.filter((s) => p.evidence.includes(s.id)).length;
-			if (total > rows.length) out.push({ key: 'sells_unpriced', n: total - rows.length });
+			if (pick) out.push({ key: 'sells_best_exit', early, token: tokenOf(j, pick.mint), changePct: pick.after.h24.changePct, horizon: 'h24' });
+			const no7 = rows.length - sellsWithPrice(j, p, 'd7').length;
+			if (no7 > 0) out.push({ key: 'sells_no_7d', n: no7 });
 			break;
 		}
 		case 'concentration': {
@@ -173,7 +202,7 @@ export function counterEvidence(p, j) {
 			const others = winners.filter((x) => x && !c.topIds.includes(x.id));
 			out.push({ key: 'conc_other_winners', n: others.length, usd: others.reduce((s, x) => s + /** @type {any} */ (x).realized, 0) });
 			const worst = p.evidence.map((id) => byId.get(id)).filter(Boolean).sort((a, b) => /** @type {any} */ (a).realized - /** @type {any} */ (b).realized)[0];
-			if (worst) out.push({ key: 'conc_worst', symbol: worst.symbol, usd: worst.realized });
+			if (worst) out.push({ key: 'conc_worst', token: worst, usd: worst.realized });
 			out.push({ key: 'conc_total', usd: c.total });
 			break;
 		}
@@ -201,6 +230,9 @@ export function counterEvidence(p, j) {
 	}
 	return out;
 }
+
+/** The token record of a mint, for display (name screening happens in displayName) @param {import('#lib/types.js').Journal} j @param {string} mint */
+export const tokenOf = (j, mint) => j.tokens.find((t) => t.mint === mint) ?? { mint, symbol: null, name: null };
 
 /** @param {import('#lib/types.js').Position} pos @param {string} basis */
 const bucketOf = (pos, basis) => pos.context?.[basis === 'token_age' ? 'tokenAge' : 'poolAge']?.bucket;
@@ -242,7 +274,8 @@ export function evidencePositions(p, j) {
 			rows = rows.filter((x) => bucketOf(x, c.basis) === c.focus);
 			break;
 		case 'concentration':
-			rows = rows.filter((x) => c.topIds.includes(x.id));
+			// The claim's own subset: the best k, or, when the claim is about the rest losing money, the rest
+			rows = (c.framing ?? (c.rest.realized < 0 ? 'rest_lost' : 'top_gained')) === 'rest_lost' ? rows.filter((x) => !c.topIds.includes(x.id)) : rows.filter((x) => c.topIds.includes(x.id));
 			break;
 		case 'hold_time': {
 			const b = HOLD_BUCKETS.find((h) => h.id === c.worst);
@@ -257,5 +290,10 @@ export function evidencePositions(p, j) {
 			break;
 		}
 	}
-	return rows.sort((a, b) => (p.id === 'concentration' ? b.realized - a.realized : a.realized - b.realized));
+	const bestFirst = p.id === 'concentration' && (c.framing ?? 'top_gained') === 'top_gained';
+	return rows.sort((a, b) => (bestFirst ? b.realized - a.realized : a.realized - b.realized));
 }
+
+/** How many trades the evidence link of a finding opens: the claimed subset, never the whole sample
+ * @param {import('#lib/types.js').Pattern} p @param {import('#lib/types.js').Journal} j */
+export const evidenceCount = (p, j) => (p.id === 'sells_early' ? p.n : evidencePositions(p, j).length);

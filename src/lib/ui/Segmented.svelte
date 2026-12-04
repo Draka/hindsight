@@ -11,7 +11,7 @@
 			aria-current={cur ? 'true' : undefined}
 			data-sveltekit-replacestate
 			data-sveltekit-reset="false"
-			class="rounded-[3px] px-2 py-0.5 text-[12px] font-[650] no-underline {tone === 'house' ? (cur ? 'bg-on-house text-house' : 'text-on-house-muted hover:text-on-house') : cur ? 'bg-surface text-text shadow-[0_1px_2px_rgb(0_0_0/0.12)]' : 'text-muted hover:text-text'}"
+			class="rounded-[3px] px-2 py-0.5 text-small font-[650] no-underline {tone === 'house' ? (cur ? 'bg-on-house text-house' : 'text-on-house-muted hover:text-on-house') : cur ? 'bg-surface text-text shadow-[0_1px_2px_rgb(0_0_0/0.12)]' : 'text-muted hover:text-text'}"
 		>{it.label}</a>
 	{/each}
 </nav>

@@ -7,5 +7,5 @@
 </script>
 
 <Modal title={m.wallet_modal_title()} text={m.wallet_modal_text()} {onclose}>
-	<div class="in-modal rounded-md bg-house p-3 text-on-house"><AddressForm autofocus /></div>
+	<div class="rounded-md bg-sunken p-3"><AddressForm autofocus paper /></div>
 </Modal>

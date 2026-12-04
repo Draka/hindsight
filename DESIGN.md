@@ -334,6 +334,8 @@ gain blue fails (CVD ΔE 4.3 light, 2.7 dark).
 	--text-body: 0.9375rem;
 	--text-body--line-height: 1.45;
 	--text-table: 0.875rem;
+	--text-meta: 0.8125rem;
+	--text-meta--line-height: 1.4;
 	--text-small: 0.75rem;
 
 	--radius-xs: 2px;
@@ -430,6 +432,7 @@ on the overused list; distinct from the sibling's Hanken Grotesk + Geist Mono.
 | lede | 17px / 1.5 | 400 | 100 % | Paragraph under a finding (max 64ch) |
 | body | 15px / 1.45 | 400 | 100 % | UI text |
 | table | 14px / 1.4 | 400 (650 for token, 700 for result) | 100 % | Table cells, tabular-nums |
+| meta | 13px / 1.4 | 400–650 | 100 % | Meta lines (window, "Built …"), section sublines, rail labels, filter chips, chart value labels |
 | label-caps | 12px / 1.2, +0.06em, uppercase | 750 | 75 % | Exhibit numbers, rail headings, table heads (11.5px) |
 | small | 12px / 1.4 | 400 | 100 % | Source lines, captions, axis ticks (11.5px) |
 | mono | 14–15px | 400 | — | Addresses, codes |

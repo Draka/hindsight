@@ -1,6 +1,7 @@
 // Number, money, percent, duration and date formatting. Pure: the locale is always an argument (see f.js for the
 // version that reads the current language). Rules from DESIGN.md: every signed value carries its sign, the minus is
 // U+2212, and a value that rounds to zero is "$0" with no sign (never "-0").
+import { cleanText, clipGraphemes } from './journal/names.js';
 
 export const MINUS = '−';
 /** Thin no-break space between a number and its % sign */
@@ -12,6 +13,13 @@ const roundTo = (x, digits) => {
 	const r = Math.round(Math.abs(x) * f) / f;
 	return r === 0 ? 0 : Math.sign(x) * r;
 };
+
+/** A unit price with 4 significant digits, small prices included ($0.00001234) @param {number | null | undefined} x @param {string} [locale] */
+export const price = (x, locale = 'en') =>
+	x === null || x === undefined || !Number.isFinite(x) || x <= 0 ? '–' : '$' + new Intl.NumberFormat(locale, { maximumSignificantDigits: 4, useGrouping: 'always' }).format(x);
+
+/** A token amount as Solscan shows it, to 6 significant digits @param {number} x @param {string} [locale] */
+export const amount = (x, locale = 'en') => new Intl.NumberFormat(locale, { maximumSignificantDigits: 6, useGrouping: 'always' }).format(x);
 
 /** @param {number} n @param {string} locale @param {number} digits */
 export const plain = (n, locale, digits = 0) =>
@@ -82,11 +90,10 @@ export function duration(seconds) {
 /** First four and last four characters: 7xKp…3mQe @param {string} a */
 export const shortAddress = (a) => (a.length > 10 ? `${a.slice(0, 4)}…${a.slice(-4)}` : a);
 
-/** Symbols and names come from the chain: plain text, cut at 14 characters @param {string | null | undefined} s @param {number} [max] */
+/** Text from the chain: control and bidi characters removed, cut at 14 graphemes @param {string | null | undefined} s @param {number} [max] */
 export function clip(s, max = 14) {
-	if (!s) return '';
-	const chars = [...s];
-	return chars.length > max ? chars.slice(0, max - 1).join('') + '…' : s;
+	const c = cleanText(s);
+	return c ? clipGraphemes(c, max) : '';
 }
 
 /** Two letters for the token mark @param {string | null | undefined} symbol */

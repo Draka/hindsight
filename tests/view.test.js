@@ -91,10 +91,11 @@ test('partial rows carry no context and no chips', () => {
 	assert.deepEqual(chips(p), []);
 });
 
-test('the old-pool placeholder reads "older than", in months', () => {
+test('the old-pool placeholder reads "older than", in months at the buy (not from today)', () => {
 	const now = Date.UTC(2026, 11, 3) / 1000;
-	const age = /** @type {any} */ ({ bucket: 'gt30d', seconds: 100, lowerBound: true, olderThanMay2026: true });
-	assert.deepEqual(ageParts(age, now), { kind: 'age', n: 7, unit: 'mo', lowerBound: true });
+	// bought Nov 13 in a pool "created" at the May 1 placeholder: at least 196 days old at the buy, so "> 6 mo", not "> 7 mo"
+	const age = /** @type {any} */ ({ bucket: 'gt30d', seconds: 196 * 86400, lowerBound: true, olderThanMay2026: true });
+	assert.deepEqual(ageParts(age, now), { kind: 'age', n: 6, unit: 'mo', lowerBound: true });
 	assert.deepEqual(ageParts(/** @type {any} */ ({ bucket: 'unknown', seconds: null, lowerBound: false }), now), { kind: 'unknown' });
 	assert.deepEqual(ageParts(/** @type {any} */ ({ bucket: 'lt1h', seconds: 41 * 60, lowerBound: false }), now), { kind: 'age', n: 41, unit: 'min', lowerBound: false });
 });
@@ -130,13 +131,24 @@ test('diverging bars put losses left of zero and gains right', () => {
 	assert.ok(d.bars.every((b) => b.left >= 0 && b.left + b.width <= 100));
 });
 
-test('beeswarm: no overlap, overflow values become edge diamonds', () => {
-	const values = [-0.9, -0.3, -0.3, -0.29, 0, 0.01, 0.02, 0.5, 3, 8];
+test('beeswarm: the axis floor is −100 % (nothing overflows low), values above +150 % are one diamond, no overlap', () => {
+	const values = [-0.99, -0.9, -0.3, -0.3, -0.29, 0, 0.01, 0.02, 0.5, 3, 8];
 	const s = beeswarm(values, 400, 9);
-	assert.deepEqual(s.overflow, { low: 1, high: 2 });
-	assert.equal(s.dots.length, 7);
-	assert.ok(s.dots.every((d) => !d.over));
+	assert.deepEqual(s.overflow, { high: 2 });
+	assert.equal(s.dots.length, 9);
+	assert.equal(s.perDot, 1);
+	assert.ok(s.dots.every((d) => d.x >= 0 && d.x <= 100));
 	for (const a of s.dots) for (const b of s.dots) if (a !== b && a.row === b.row) assert.ok(Math.abs((a.x - b.x) * 4) >= 9, `${a.v} ${b.v}`);
+});
+
+test('beeswarm: a pile at −100 % on a narrow plot never stacks past the row cap; each dot then stands for several sells', () => {
+	const values = [...Array.from({ length: 60 }, (_, i) => -0.95 - i * 0.0008), 0.1, 0.2];
+	const s = beeswarm(values, 340, 9, 9);
+	assert.ok(s.maxRow <= 4 && s.minRow >= -4, `${s.minRow}..${s.maxRow}`);
+	assert.ok(s.perDot > 1);
+	// every sell is still counted, and no dot mixes a rise with a fall
+	assert.equal(s.dots.reduce((a, d) => a + d.count, 0), values.length);
+	assert.equal(s.dots.filter((d) => d.v >= 0).reduce((a, d) => a + d.count, 0), 2);
 });
 
 test('columns: bin the tail past the limit', () => {
@@ -148,13 +160,14 @@ test('columns: bin the tail past the limit', () => {
 });
 
 import { cell, positionsCsv, toCsv } from '../src/lib/view/csv.js';
-import { evidencePositions } from '../src/lib/view/findings.js';
+import { evidenceCount, evidencePositions, weakSignals } from '../src/lib/view/findings.js';
 
 test('csv quotes cells and defuses formulas', () => {
 	assert.equal(cell('a,b'), '"a,b"');
 	assert.equal(cell('say "hi"'), '"say ""hi"""');
 	assert.equal(cell('=HYPERLINK("x")'), '"\'=HYPERLINK(""x"")"');
 	assert.equal(cell(-12.5), '-12.5');
+	assert.equal(cell(-1e-7), '-1e-7', 'a negative number in exponent form is a number, not a formula');
 	assert.equal(cell(null), '');
 	assert.equal(toCsv([['a', 1]]), 'a,1\n');
 	assert.ok(positionsCsv(loser.positions.slice(0, 2)).split('\n').length === 4);
@@ -166,7 +179,22 @@ test('evidence positions are the ones the sentence is about', () => {
 	const rows = evidencePositions(age, loser);
 	assert.equal(rows.length, age.claim.focusStats.n);
 	assert.ok(rows[0].realized <= rows[rows.length - 1].realized);
+	// The loser's concentration claim is told from the losing side ("the other 50 lost $752"): its evidence is those 50
 	const conc = loser.patterns.find((p) => p.id === 'concentration');
 	assert.ok(conc);
-	assert.equal(evidencePositions(conc, loser).length, conc.claim.k);
+	assert.equal(conc.claim.framing, 'rest_lost');
+	const rest = evidencePositions(conc, loser);
+	assert.equal(rest.length, conc.claim.rest.n);
+	assert.equal(Math.round(rest.reduce((a, p) => a + p.realized, 0) * 100) / 100, conc.claim.rest.realized);
+	assert.equal(evidenceCount(conc, loser), conc.claim.rest.n);
+});
+
+test('weak signals are never exhibits; the headline of a losing wallet is about a loss', () => {
+	for (const j of [loser, winner, stress]) {
+		const ex = exhibits(j);
+		assert.ok(ex.every((e) => !e.pattern.weak));
+		assert.equal(ex.length + weakSignals(j).length, j.patterns.length);
+	}
+	const head = loser.patterns.find((p) => p.id === loser.headline.patternId);
+	assert.ok(head && loser.summary.realizedUsd < 0 && head.impactUsd < 0);
 });

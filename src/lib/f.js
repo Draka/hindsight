@@ -18,3 +18,7 @@ export const dayMonth = (ts) => f.dayMonth(ts, getLocale());
 export const dateRange = (a, b) => f.dateRange(a, b, getLocale());
 /** @param {number} ts */
 export const dateTime = (ts) => f.dateTime(ts, getLocale());
+/** @param {number | null | undefined} x */
+export const price = (x) => f.price(x, getLocale());
+/** @param {number} x */
+export const amount = (x) => f.amount(x, getLocale());

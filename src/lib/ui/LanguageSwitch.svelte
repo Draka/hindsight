@@ -12,7 +12,7 @@
 			type="button"
 			aria-pressed={locale === current}
 			onclick={() => setLocale(locale)}
-			class="rounded-[3px] px-2 py-0.5 text-[12px] font-[650] uppercase {locale === current ? 'bg-on-house text-house' : 'text-on-house-muted hover:text-on-house'}"
+			class="rounded-[3px] px-2 py-0.5 text-small font-[650] uppercase {locale === current ? 'bg-on-house text-house' : 'text-on-house-muted hover:text-on-house'}"
 		>{locale}</button>
 	{/each}
 </div>

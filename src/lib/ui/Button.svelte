@@ -7,7 +7,7 @@
 		house: 'bg-on-house text-house hover:bg-[color-mix(in_oklab,var(--color-on-house)_88%,transparent)]',
 		ghost: 'border border-[color-mix(in_oklab,var(--color-on-house)_30%,transparent)] text-on-house hover:bg-[color-mix(in_oklab,var(--color-on-house)_10%,transparent)]'
 	};
-	const klass = $derived(`inline-flex items-center justify-center gap-2 rounded-md font-[650] whitespace-nowrap no-underline transition-colors duration-150 ease-[var(--ease-out-expo)] disabled:opacity-40 ${size === 'sm' ? 'h-8 px-3 text-[13px]' : 'h-[38px] px-4 text-[14px]'} ${styles[/** @type {keyof typeof styles} */ (variant)]} ${cls}`);
+	const klass = $derived(`inline-flex items-center justify-center gap-2 rounded-md font-[650] whitespace-nowrap no-underline transition-colors duration-150 ease-[var(--ease-out-expo)] disabled:opacity-40 ${size === 'sm' ? 'h-8 px-3 text-meta' : 'h-[38px] px-4 text-table'} ${styles[/** @type {keyof typeof styles} */ (variant)]} ${cls}`);
 </script>
 
 {#if href}

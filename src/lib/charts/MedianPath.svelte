@@ -38,9 +38,9 @@
 			<span class="absolute size-[9px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-data-ink shadow-[0_0_0_2px_var(--color-surface)]" style:left="{x}%" style:top="{(y(v) / 220) * 100}%"></span>
 		{/each}
 	</div>
-	<div class="relative text-[12px] text-muted">
-		<span class="absolute -translate-y-1/2 pl-3 whitespace-nowrap" style:top="{(y(h24.median) / 220) * 100}%"><b class="text-[13px] text-text">{pct(h24.median, { signed: true })}</b> {m.th_24h()}</span>
-		<span class="absolute -translate-y-1/2 pl-3 whitespace-nowrap" style:top="{(y(h7.median) / 220) * 100}%"><b class="text-[13px] text-text">{pct(h7.median, { signed: true })}</b> {m.th_7d()}</span>
+	<div class="relative text-small text-muted">
+		<span class="absolute -translate-y-1/2 pl-3 whitespace-nowrap" style:top="{(y(h24.median) / 220) * 100}%"><b class="text-meta text-text">{pct(h24.median, { signed: true })}</b> {m.th_24h()}</span>
+		<span class="absolute -translate-y-1/2 pl-3 whitespace-nowrap" style:top="{(y(h7.median) / 220) * 100}%"><b class="text-meta text-text">{pct(h7.median, { signed: true })}</b> {m.th_7d()}</span>
 	</div>
 	<div></div>
 	<div class="relative text-[11.5px] text-muted">

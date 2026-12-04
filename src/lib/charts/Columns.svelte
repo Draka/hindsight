@@ -1,13 +1,15 @@
 <script>
 	import { columns } from '#lib/view/charts.js';
+	import { m } from '#lib/paraglide/messages.js';
 	import { usd } from '#lib/f.js';
 
-	// Every position as a column, best to worst: gains above the zero line, losses below. `topK` columns get the bracket label.
-	let { results, topK, topLabel, restLabel, aria } = $props();
-	const c = $derived(columns(results));
+	// Every position as a column, best to worst: gains above the $0 line, losses below. The top k get the bracket label, the
+	// rest the other label, so both sides of the money carry their figure. `fig` is a columns figure from figure.js.
+	let { fig } = $props();
+	const c = $derived(columns(fig.results.map((/** @type {{ v: number }} */ r) => r.v)));
 </script>
 
-<div class="relative h-[190px]" role="img" aria-label={aria}>
+<div class="relative h-[190px]" role="img" aria-label={fig.aria}>
 	<div class="absolute inset-0 grid gap-x-0.5" style:grid-template-columns="repeat({c.cols.length}, minmax(0, 1fr))">
 		{#each c.cols as col, i (i)}
 			<span class="relative" title={usd(col.v, { signed: true })}>
@@ -20,6 +22,8 @@
 		{/each}
 	</div>
 	<span aria-hidden="true" class="absolute inset-x-0 h-px bg-text" style:top="{c.zero}%"></span>
-	<span class="absolute text-[12px] leading-tight whitespace-nowrap text-muted" style:left="calc({topK} * (100% / {c.cols.length}) + 10px)" style:top="2px"><b class="text-[13px] font-bold text-text">{topLabel}</b></span>
-	<span class="absolute text-[12px] leading-tight whitespace-nowrap text-muted" style:left="4%" style:top="calc({c.zero}% + 12px)"><b class="text-[13px] font-bold text-text">{restLabel}</b></span>
+	<span aria-hidden="true" class="absolute right-0 -translate-y-full pb-0.5 text-[11.5px] text-muted" style:top="{c.zero}%">{m.card_zero()}</span>
+	<span class="absolute text-small leading-tight whitespace-nowrap text-muted" style:left="min(calc({fig.topK} * (100% / {c.cols.length}) + 10px), 40%)" style:top="2px"><b class="text-meta font-bold text-text">{fig.topLabel}</b></span>
+	<span class="absolute text-small leading-tight whitespace-nowrap text-muted" style:left="4%" style:top="calc({c.zero}% + 12px)"><b class="text-meta font-bold text-text">{fig.restLabel}</b></span>
 </div>
+{#if c.hidden}<p class="mt-1 text-small text-muted">{m.conc_hidden({ a: c.cols.length / 2, b: c.cols.length / 2, n: fig.results.length })}</p>{/if}

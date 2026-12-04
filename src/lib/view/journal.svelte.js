@@ -1,5 +1,6 @@
 // The journal of the wallet being looked at, loaded from /api/journal in the browser and shared by the journal page and the
 // finding pages (moving between them does not fetch again). Stage 1 renders positions fast; stage 2 adds patterns.
+import { m } from '#lib/paraglide/messages.js';
 import { readLines } from './ndjson.js';
 
 export const store = $state({
@@ -11,11 +12,39 @@ export const store = $state({
 	stage: 0,
 	/** @type {import('#lib/types.js').Journal | null} */
 	journal: null,
-	/** @type {'invalid' | 'busy' | 'upstream' | null} */
+	/** @type {ErrorKind | null} */
 	error: null,
 	stage2Failed: false,
 	startedAt: 0
 });
+
+/** @typedef {'invalid' | 'limited' | 'busy' | 'cg_busy' | 'upstream' | 'failed'} ErrorKind */
+
+/**
+ * What went wrong, from the API's answer: our own limits (per visitor, or the queue is full), CoinGecko refusing or failing,
+ * or anything else, which is not blamed on CoinGecko.
+ * @param {number} status @param {any} body @returns {ErrorKind}
+ */
+export function errorKind(status, body) {
+	if (status === 400) return 'invalid';
+	if (body?.error === 'rate_limited') return 'limited';
+	if (body?.error === 'busy') return 'busy';
+	const detail = String(body?.detail ?? '');
+	if (/CoinGecko responded 429/.test(detail)) return 'cg_busy';
+	if (/CoinGecko responded/.test(detail)) return 'upstream';
+	return 'failed';
+}
+
+/** @param {ErrorKind | null} kind */
+export function errorCopy(kind) {
+	switch (kind) {
+		case 'limited': return { title: m.err_limited_title(), text: m.err_limited_text() };
+		case 'busy': return { title: m.err_busy_title(), text: m.err_busy_text() };
+		case 'cg_busy': return { title: m.err_cg_busy_title(), text: m.err_cg_busy_text() };
+		case 'upstream': return { title: m.err_upstream_title(), text: m.err_upstream_text() };
+		default: return { title: m.err_failed_title(), text: m.err_failed_text() };
+	}
+}
 
 /** @type {AbortController | null} */
 let ctl = null;
@@ -34,7 +63,7 @@ export async function load(address, days, force = false) {
 		const res = await fetch(`/api/journal/${address}?days=${days}`, { signal: mine.signal });
 		if (!res.ok) {
 			const body = await res.json().catch(() => ({}));
-			store.error = res.status === 400 ? 'invalid' : /429/.test(String(body.detail)) ? 'busy' : 'upstream';
+			store.error = errorKind(res.status, body);
 			store.status = 'error';
 			return;
 		}
@@ -56,7 +85,7 @@ export async function load(address, days, force = false) {
 			store.stage2Failed = true;
 			store.status = 'ready';
 		} else {
-			store.error = 'upstream';
+			store.error = 'failed';
 			store.status = 'error';
 		}
 	}

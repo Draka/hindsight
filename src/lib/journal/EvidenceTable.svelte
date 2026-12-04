@@ -3,7 +3,7 @@
 	import { page } from '$app/state';
 	import { m } from '#lib/paraglide/messages.js';
 	import { dayMonth, duration, usd } from '#lib/f.js';
-	import { pl } from '#lib/phrase.js';
+	import { pl, tokenName } from '#lib/phrase.js';
 	import { solscanToken, withParams } from '#lib/url.js';
 	import Signed from '#lib/ui/Signed.svelte';
 	import { PAGE_SIZE } from '#lib/view/positions.js';
@@ -11,7 +11,7 @@
 	import TokenName from './TokenName.svelte';
 
 	// The positions behind a finding: result, hold, cost and the risk chips at the first buy. First 20, then "Show all".
-	let { rows, journal, all, caption } = $props();
+	let { rows, journal, all, caption, names = false } = $props();
 	const shown = $derived(all ? rows : rows.slice(0, PAGE_SIZE));
 </script>
 
@@ -21,17 +21,17 @@
 	<tbody>
 		{#each shown as p (p.id)}
 			<tr>
-				<td><a class="block no-underline" href={withParams(page.url, { modal: 'position', position: p.id })} data-sveltekit-replacestate data-sveltekit-reset="false"><TokenName symbol={p.symbol} mint={p.mint} hidden={p.offensive} sub="{dayMonth(p.firstTime)} → {dayMonth(p.closeTime ?? p.lastSellTime ?? p.firstTime)}" /></a></td>
+				<td><a class="block no-underline" href={withParams(page.url, { modal: 'position', position: p.id })} data-sveltekit-replacestate data-sveltekit-reset="false"><TokenName token={p} reveal={names} sub="{dayMonth(p.firstTime)} → {dayMonth(p.closeTime ?? p.lastSellTime ?? p.firstTime)}" /></a></td>
 				<td class="num hide-sm">{duration(p.holdSeconds)}</td>
 				<td class="num r hide-sm">{usd(p.cost)}</td>
-				<td class="num r res"><Signed value={p.realized} glyph /></td>
+				<td class="num r res"><Signed value={p.realized} outcome={p.outcome} glyph /></td>
 				<td class="hide-sm">{#if p.context}<ContextChips position={p} now={journal.generatedAt} />{/if}</td>
-				<td class="ext"><a href={solscanToken(p.mint)} target="_blank" rel="noopener" aria-label="{p.symbol ?? p.mint}: {m.open_solscan()}" class="inline-grid text-muted hover:text-text"><ExternalLink size={16} /></a></td>
+				<td class="ext"><a href={solscanToken(p.mint)} target="_blank" rel="noopener" aria-label="{tokenName(p, names).text}: {m.open_solscan()}" class="inline-grid text-muted hover:text-text"><ExternalLink size={16} /></a></td>
 			</tr>
 		{/each}
 	</tbody>
 </table>
-<div class="flex items-center justify-between py-3 text-[13px] text-muted">
+<div class="flex items-center justify-between py-3 text-meta text-muted">
 	<span>{pl('showing', rows.length, { shown: shown.length, n: rows.length })}</span>
 	{#if rows.length > PAGE_SIZE}<a class="font-semibold text-accent underline" href={withParams(page.url, { all: all ? null : '1' })} data-sveltekit-replacestate data-sveltekit-reset="false">{all ? m.show_fewer() : m.show_all({ n: rows.length })}</a>{/if}
 </div>

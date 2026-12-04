@@ -26,46 +26,65 @@ export function diverging(rows) {
 	};
 }
 
-export const STRIP_MIN = -0.75;
+/** A price can fall at most 100 %, so the axis floor is −100 % and nothing overflows on the low side */
+export const STRIP_MIN = -1;
 export const STRIP_MAX = 1.5;
-/** Percent along the strip axis, clamped to the edges (beyond them a value is an overflow diamond) @param {number} v */
+/** Percent along the strip axis, clamped to the edges (beyond +150 % a value is the overflow diamond) @param {number} v */
 export const stripX = (v) => ((Math.min(STRIP_MAX, Math.max(STRIP_MIN, v)) - STRIP_MIN) / (STRIP_MAX - STRIP_MIN)) * 100;
-export const stripTicks = [-0.5, 0, 0.5, 1, 1.5].map((t) => ({ t, x: stripX(t) }));
+export const stripTicks = [-1, -0.5, 0, 0.5, 1, 1.5].map((t) => ({ t, x: stripX(t) }));
 
 /**
- * Beeswarm of changes (ratios) on a fixed axis with an overflow gutter: values beyond the axis become diamonds at its edge.
- * Dots are packed into rows (0, -1, +1, -2, +2 ...) so none overlap at the given pixel width.
- * @param {number[]} values @param {number} widthPx plot width @param {number} dotPx
+ * Beeswarm of changes (ratios) on a fixed axis. Values above +150 % are counted in one overflow diamond at the right edge.
+ * Dots are packed into rows (0, -1, +1, -2, +2 ...) so none overlap at the given pixel width, and never more than `maxRows`
+ * rows: when the sells would stack higher (a pile at −100 % on a narrow screen), each dot stands for `perDot` sells of the same
+ * sign, neighbours by value, at their mean, and the legend says so.
+ * @param {number[]} values @param {number} widthPx plot width @param {number} dotPx @param {number} [maxRows]
  */
-export function beeswarm(values, widthPx, dotPx) {
+export function beeswarm(values, widthPx, dotPx, maxRows = 9) {
 	const toX = stripX;
-	const all = values.map((v, i) => ({ v, i, x: toX(v), over: v < STRIP_MIN || v > STRIP_MAX }));
-	// Values beyond the axis are not drawn one by one (dozens would stack into a tower): one diamond per edge, with its count
-	const overflow = { low: all.filter((d) => d.v < STRIP_MIN).length, high: all.filter((d) => d.v > STRIP_MAX).length };
-	const items = all.filter((d) => !d.over).sort((a, b) => a.v - b.v);
-	/** @type {{ px: number, row: number }[]} */
-	const placed = [];
-	const out = items.map((it) => {
-		const px = (it.x / 100) * widthPx;
-		let row = 0;
-		for (let k = 0; ; k++) {
-			row = k === 0 ? 0 : k % 2 ? -Math.ceil(k / 2) : k / 2;
-			const clash = placed.some((p) => p.row === row && Math.abs(p.px - px) < dotPx + 1.5);
-			if (!clash) break;
+	const high = values.filter((v) => v > STRIP_MAX).length;
+	const inside = values.map((v, i) => ({ v, i })).filter((d) => d.v <= STRIP_MAX);
+	const half = Math.floor(maxRows / 2);
+	for (let perDot = 1; ; perDot = perDot < 4 ? perDot + 1 : Math.ceil(perDot * 1.25)) {
+		const items = group(inside, perDot).map((d) => ({ ...d, x: toX(d.v) }));
+		/** @type {{ px: number, row: number }[]} */
+		const placed = [];
+		let fits = true;
+		const out = items.map((it) => {
+			const px = (it.x / 100) * widthPx;
+			let row = 0;
+			for (let k = 0; ; k++) {
+				row = k === 0 ? 0 : k % 2 ? -Math.ceil(k / 2) : k / 2;
+				const clash = placed.some((p) => p.row === row && Math.abs(p.px - px) < dotPx + 1.5);
+				if (!clash) break;
+			}
+			if (Math.abs(row) > half) fits = false;
+			placed.push({ px, row });
+			return { ...it, row };
+		});
+		if (!fits && perDot < Math.max(1, inside.length)) continue;
+		const rows = out.map((o) => o.row);
+		return { dots: out, perDot, overflow: { high }, zero: toX(0), minRow: Math.min(0, ...rows), maxRow: Math.max(0, ...rows), x: toX };
+	}
+}
+
+/**
+ * Sorted values in chunks of `k` per sign (a dot never mixes a rise and a fall), each at its mean, with how many it holds.
+ * @param {{ v: number, i: number }[]} xs @param {number} k
+ * @returns {{ v: number, i: number, count: number }[]}
+ */
+function group(xs, k) {
+	const sorted = [...xs].sort((a, b) => a.v - b.v);
+	if (k === 1) return sorted.map((d) => ({ ...d, count: 1 }));
+	/** @type {{ v: number, i: number, count: number }[]} */
+	const out = [];
+	for (const part of [sorted.filter((d) => d.v < 0), sorted.filter((d) => d.v >= 0)]) {
+		for (let s = 0; s < part.length; s += k) {
+			const c = part.slice(s, s + k);
+			out.push({ v: c.reduce((a, d) => a + d.v, 0) / c.length, i: c[0].i, count: c.length });
 		}
-		placed.push({ px, row });
-		return { ...it, row };
-	});
-	const rows = out.map((o) => o.row);
-	return {
-		dots: out,
-		overflow,
-		zero: toX(0),
-		minRow: Math.min(0, ...rows),
-		maxRow: Math.max(0, ...rows),
-		x: toX,
-		ticks: [-0.5, 0, 0.5, 1, 1.5].map((t) => ({ t, x: toX(t) }))
-	};
+	}
+	return out;
 }
 
 /**

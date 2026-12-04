@@ -18,5 +18,5 @@
 	<div class="mt-4 h-1 overflow-hidden rounded-sm bg-tint" aria-hidden="true">
 		<div class="h-full rounded-sm bg-data-ink transition-[width] duration-700 ease-[var(--ease-out-expo)]" style:width={stage >= 1 ? '66%' : '25%'}></div>
 	</div>
-	<p class="mt-2 text-small text-muted tabular-nums">{m.progress_elapsed({ s })}{#if s > 25} · {m.progress_slow()}{/if}</p>
+	<p class="mt-2 text-small text-muted tabular-nums">{m.progress_elapsed({ s })}{#if s > 25}{' · '}{m.progress_slow()}{/if}</p>
 </div>

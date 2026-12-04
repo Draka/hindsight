@@ -14,7 +14,7 @@
 {#if connection.address}
 	<Button href={walletPath(connection.address)} variant="house" size="sm" title={m.your_wallet()}>
 		{#if connection.wallet?.icon}<img src={connection.wallet.icon} alt="" class="size-4" />{/if}
-		<span class="font-mono text-[12.5px]">{shortAddress(connection.address)}</span>
+		<span class="font-mono text-meta">{shortAddress(connection.address)}</span>
 	</Button>
 	<IconButton label={m.disconnect()} onclick={disconnect} class="text-on-house-muted hover:text-on-house"><LogOut size={16} /></IconButton>
 {:else}

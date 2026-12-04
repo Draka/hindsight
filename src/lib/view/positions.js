@@ -8,12 +8,12 @@ export const BIG_VOLUME_SHARE = 0.1;
 export const PAGE_SIZE = 20;
 
 export const FILTERS = /** @type {const} */ (['all', 'won', 'lost', 'young', 'open', 'excluded']);
-export const SORTS = /** @type {const} */ (['recent', 'result', 'cost']);
+export const SORTS = /** @type {const} */ (['result', 'recent', 'cost']);
 
 /** @param {string | null} v @returns {typeof FILTERS[number]} */
 export const parseFilter = (v) => (/** @type {readonly string[]} */ (FILTERS).includes(v ?? '') ? /** @type {any} */ (v) : 'all');
 /** @param {string | null} v @returns {typeof SORTS[number]} */
-export const parseSort = (v) => (/** @type {readonly string[]} */ (SORTS).includes(v ?? '') ? /** @type {any} */ (v) : 'recent');
+export const parseSort = (v) => (/** @type {readonly string[]} */ (SORTS).includes(v ?? '') ? /** @type {any} */ (v) : 'result');
 
 /** Rows that feed the numbers. Partial and uncertain rows are shown but never counted @param {import('#lib/types.js').Position} p */
 export const counts = (p) => p.quality === 'complete';
@@ -46,9 +46,11 @@ export function view(ps, f, s) {
 	const rows = ps.filter((p) => matches(p, f));
 	const last = (/** @type {import('#lib/types.js').Position} */ p) => p.lastSellTime ?? p.firstBuyTime ?? p.firstTime;
 	/** @typedef {import('#lib/types.js').Position} P */
+	const rank = (/** @type {P} */ p) => (!counts(p) ? -2e15 : p.status === 'open' ? -1e15 : p.realized);
 	const key = {
 		recent: (/** @type {P} */ a, /** @type {P} */ b) => last(b) - last(a),
-		result: (/** @type {P} */ a, /** @type {P} */ b) => (counts(b) ? b.realized : -Infinity) - (counts(a) ? a.realized : -Infinity) || last(b) - last(a),
+		// Closed rows by their result; open rows (no result yet) after them, then the rows that are not counted
+		result: (/** @type {P} */ a, /** @type {P} */ b) => rank(b) - rank(a) || last(b) - last(a),
 		cost: (/** @type {P} */ a, /** @type {P} */ b) => b.cost - a.cost
 	}[s];
 	return rows.sort(key);
@@ -71,15 +73,15 @@ export function chips(p) {
 }
 
 /**
- * Age of a pool or token as number + unit, with its honesty flags. The "older than May 2026" placeholder becomes a lower
- * bound in months from the date of the journal.
+ * Age of a pool or token at the first buy, as number + unit, with its honesty flags. The "older than May 2026" placeholder
+ * is already a lower bound at the buy (buy time minus the placeholder date), never an age measured from today.
  * @param {import('#lib/types.js').Age | undefined | null} age @param {number} now unix seconds
  * @returns {{ kind: 'unknown' } | { kind: 'age', n: number, unit: 'min' | 'h' | 'd' | 'mo', lowerBound: boolean }}
  */
 export function ageParts(age, now) {
 	if (!age || (age.bucket === 'unknown' && age.seconds === null)) return { kind: 'unknown' };
-	let seconds = age.seconds;
-	if (age.olderThanMay2026) seconds = Math.max(seconds ?? 0, now - Date.UTC(2026, 4, 1) / 1000);
+	void now;
+	const seconds = age.seconds;
 	if (seconds === null) return { kind: 'unknown' };
 	const lowerBound = !!(age.lowerBound || age.olderThanMay2026);
 	if (seconds < 3600) return { kind: 'age', n: Math.max(1, Math.round(seconds / 60)), unit: 'min', lowerBound };
